@@ -1,0 +1,259 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:host { display: block; height: 100vh; font-family: 'DM Sans', sans-serif; }
+
+/* Layout identique au dashboard */
+.dashboard-layout { display: flex; height: 100vh; background: #f4f6f9; }
+
+/* ── Sidebar (copie exacte du dashboard) ── */
+.sidebar { width: 240px; flex-shrink: 0; background: #0e1f2e; display: flex; flex-direction: column; padding: 1.5rem 1rem; }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; padding: 0 .5rem; }
+.brand-icon { width: 34px; height: 34px; background: #1a7fa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-brand span { font-family: 'Lora', serif; font-size: 15px; font-weight: 600; color: #e8f4f8; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; color: rgba(200,225,235,0.5); text-decoration: none; transition: all .15s; }
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(200,225,235,0.85); }
+.nav-item.active { background: rgba(26,127,168,0.2); color: #7ecfec; }
+.sidebar-footer { border-top: .5px solid rgba(255,255,255,0.08); padding-top: 1rem; display: flex; flex-direction: column; gap: 12px; }
+.medecin-info { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.avatar { width: 34px; height: 34px; background: #1a7fa8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: white; flex-shrink: 0; }
+.medecin-details { display: flex; flex-direction: column; overflow: hidden; }
+.medecin-nom { font-size: 13px; font-weight: 500; color: #e8f4f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.medecin-email { font-size: 11px; color: rgba(200,225,235,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-logout { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: transparent; border: .5px solid rgba(255,255,255,0.1); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: rgba(200,225,235,0.45); cursor: pointer; width: 100%; transition: all .15s; }
+.btn-logout:hover { background: rgba(255,80,80,0.1); border-color: rgba(255,80,80,0.2); color: #f09090; }
+
+/* ── Main ── */
+.main-content { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.page-header h1 { font-family: 'Lora', serif; font-size: 24px; font-weight: 500; color: #1a2535; margin-bottom: 3px; }
+.page-header p { font-size: 13.5px; color: #8a96a8; }
+
+.btn-primary { display: flex; align-items: center; gap: 7px; padding: 9px 18px; background: #1a7fa8; border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: white; cursor: pointer; transition: background .15s; }
+.btn-primary:hover { background: #1d8fbe; }
+
+/* Recherche */
+.search-bar { display: flex; align-items: center; gap: 10px; background: white; border: .5px solid #e0e5ea; border-radius: 10px; padding: 10px 14px; margin-bottom: 1.5rem; color: #8a96a8; }
+.search-bar input { flex: 1; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1a2535; background: transparent; }
+.search-bar input::placeholder { color: #b0bac8; }
+.search-count { font-size: 12px; color: #1a7fa8; font-weight: 500; white-space: nowrap; }
+
+/* Grille de cartes */
+.patientes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* Carte patiente */
+.patiente-card {
+  background: white;
+  border: .5px solid #e8ecf0;
+  border-radius: 14px;
+  padding: 0;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.patiente-card:hover {
+  transform: translateY(-2px);
+  border-color: #c0d8e8;
+  box-shadow: 0 6px 20px rgba(26,127,168,0.08);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1.1rem 1.25rem 0.9rem;
+}
+
+.patiente-avatar {
+  width: 40px;
+  height: 40px;
+  background: #e8f4f8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a7fa8;
+  flex-shrink: 0;
+}
+
+.patiente-header {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.patiente-nom {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #1a2535;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.patiente-age { font-size: 12.5px; color: #8a96a8; }
+
+/* Badges niveau de risque */
+.badge {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.badge-haut { background: #fef0f0; color: #a03030; }
+.badge-moyen { background: #fff8e8; color: #8a5a00; }
+.badge-bas { background: #eaf5ea; color: #2a6e2a; }
+
+.card-body {
+  padding: 0 1.25rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6a7888;
+}
+
+.info-row svg { flex-shrink: 0; color: #b0bac8; }
+
+.card-footer {
+  border-top: .5px solid #f0f2f5;
+  padding: 10px 1.25rem;
+}
+
+.voir-dossier {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1a7fa8;
+}
+
+/* Empty state */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 4rem 2rem;
+  color: #b0bac8;
+  text-align: center;
+}
+.empty-state p { font-size: 14.5px; }
+
+/* Loading */
+.loading-state { display: flex; align-items: center; gap: 12px; padding: 2rem; color: #8a96a8; font-size: 14px; }
+.spinner { width: 18px; height: 18px; border: 2px solid #e0e5ea; border-top-color: #1a7fa8; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Error */
+.error-banner { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fef0f0; border: .5px solid #f5c0c0; border-radius: 10px; font-size: 13.5px; color: #a03030; margin-bottom: 1.5rem; }
+
+/* Header actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-toggle-archivees {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  background: #f0f4f8;
+  border: .5px solid #d8e4f0;
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #6a7888;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-toggle-archivees:hover {
+  background: #e8f0f8;
+  border-color: #c0d8e8;
+  color: #1a7fa8;
+}
+
+.btn-toggle-archivees.active {
+  background: #e8f0f8;
+  border-color: #1a7fa8;
+  color: #1a7fa8;
+}
+
+/* Archive button in card */
+.btn-archive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #b0bac8;
+  transition: all .15s;
+  border-radius: 6px;
+}
+
+.btn-archive:hover:not(:disabled) {
+  background: #f0f4f8;
+  color: #ff5c5c;
+}
+
+.btn-archive:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-archive.loading {
+  opacity: 0.6;
+}
+
+.spinner-small {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #f0f4f8;
+  border-top-color: #ff5c5c;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+/* Update card-footer to horizontal layout */
+.card-footer {
+  border-top: .5px solid #f0f2f5;
+  padding: 10px 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

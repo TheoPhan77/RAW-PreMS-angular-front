@@ -1,0 +1,395 @@
+<div class="questionnaire-container">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="8" y="1" width="4" height="18" rx="2" fill="white"/>
+          <rect x="1" y="8" width="18" height="4" rx="2" fill="white"/>
+        </svg>
+      </div>
+      <span>MaternaCare</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        Tableau de bord
+      </a>
+      <a class="nav-item active" routerLink="/patientes">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Patientes
+      </a>
+      <a class="nav-item" routerLink="/visites">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Visites
+      </a>
+      <a class="nav-item" routerLink="/kit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 5h12M3 2h10c1 0 1.5.5 1.5 1.5v9c0 1-.5 1.5-1.5 1.5H3c-1 0-1.5-.5-1.5-1.5v-9C1.5 2.5 2 2 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Kit
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="medecin-info" *ngIf="medecin">
+        <div class="avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
+        <div class="medecin-details">
+          <span class="medecin-nom">Dr. {{ medecin.nom }}</span>
+          <span class="medecin-id">{{ medecin.identifiant }}</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <button class="back-btn" (click)="retour()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Retour
+        </button>
+        <h1>Questionnaire de suivi</h1>
+        <p *ngIf="patiente">{{ patiente.nomComplet }}</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge" [ngClass]="questionnaire?.statut | lowercase">{{ questionnaire?.statut }}</span>
+        <button class="btn-primary" (click)="sauvegarder()" [disabled]="!hasChanges">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 13h10c1 0 1.5-.5 1.5-1.5v-8c0-1 .5-2.5-2.5-2.5H4c-1 0-1.5.5-1.5 1.5v8c0 1-.5 1.5 1.5 1.5z" stroke="currentColor" stroke-width="1.5"/><path d="M5 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+
+    <form class="questionnaire-form" (ngSubmit)="sauvegarder()">
+      <!-- Section Démographie -->
+      <section class="form-section">
+        <h2>Informations démographiques</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date prévue d'accouchement *</label>
+            <input type="date" [(ngModel)]="questionnaire.dateAccouchementPrevue" name="dateAccouchementPrevue" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Lieu de résidence *</label>
+            <input type="text" [(ngModel)]="questionnaire.lieuResidence" name="lieuResidence" placeholder="Quartier, commune..." (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Personne pouvant la transporter à l'hôpital</label>
+            <input type="text" [(ngModel)]="questionnaire.personneTransport" name="personneTransport" placeholder="Nom, relation..." (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Âge de la mère *</label>
+            <input type="number" [(ngModel)]="questionnaire.age" name="age" (change)="updateAgeRisque()" />
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.ageRisque" name="ageRisque" (change)="markAsDirty()"/>
+              Âge à risque (< 18 ou > 35)
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Antécédents -->
+      <section class="form-section">
+        <h2>Antécédents</h2>
+        <div class="form-group">
+          <label>Antécédents médicaux (Thrombose, diabète, hémostat...)</label>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentMedical, 'Thrombose')"/>
+              Thrombose
+            </label>
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentMedical, 'Diabète')"/>
+              Diabète
+            </label>
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentMedical, 'Hémostat')"/>
+              Hémostat
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Antécédents obstétriques</label>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentObstetrique, 'Fausse couche')"/>
+              Fausse couche
+            </label>
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentObstetrique, 'Avortement')"/>
+              Avortement
+            </label>
+            <label>
+              <input type="checkbox" (change)="toggleArrayValue(questionnaire.antecedentObstetrique, 'Accouchement mode')"/>
+              Mode d'accouchement
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group checkbox">
+          <label>
+            <input type="checkbox" [(ngModel)]="questionnaire.antecedentPsychiatrique" name="antecedentPsychiatrique" (change)="markAsDirty()"/>
+            Antécédent psychiatrique (traitement)
+          </label>
+        </div>
+      </section>
+
+      <!-- Section Grossesse Actuelle -->
+      <section class="form-section">
+        <h2>Grossesse actuelle</h2>
+        <div class="form-grid">
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.grossesseMultiple" name="grossesseMultiple" (change)="markAsDirty()"/>
+              Grossesse multiple (>= 3)
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.coupleStable" name="coupleStable" (change)="markAsDirty()"/>
+              Couple stable
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.grossesseDesire" name="grossesseDesire" (change)="markAsDirty()"/>
+              Grossesse désirée
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Mode de Vie -->
+      <section class="form-section">
+        <h2>Mode de vie et habitudes</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Milieu de vie</label>
+            <select [(ngModel)]="questionnaire.milieuVie" name="milieuVie" (change)="markAsDirty()">
+              <option value="">Non spécifié</option>
+              <option value="PRECAIRE">Précaire</option>
+              <option value="ZONES_OCCUPEES">Zones occupées</option>
+              <option value="NORMAL">Normal</option>
+            </select>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.allaitement" name="allaitement" (change)="markAsDirty()"/>
+              Allaitement prévu
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.alcool" name="alcool" (change)="markAsDirty()"/>
+              Consommation d'alcool
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Signes et Symptômes -->
+      <section class="form-section">
+        <h2>Signes et symptômes actuels</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>IMC</label>
+            <input type="number" step="0.1" [(ngModel)]="questionnaire.imc" name="imc" placeholder="kg/m²" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Saignements</label>
+            <select [(ngModel)]="questionnaire.saignements" name="saignements" (change)="markAsDirty()">
+              <option value="">Non spécifié</option>
+              <option value="ABSENT">Absent</option>
+              <option value="DEBUT">Début de grossesse</option>
+              <option value="ACTUEL">Actuellement</option>
+            </select>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.fievre" name="fievre" (change)="markAsDirty()"/>
+              Fièvre
+            </label>
+          </div>
+          <div class="form-group" *ngIf="questionnaire.fievre">
+            <label>Température (°C)</label>
+            <input type="number" step="0.1" [(ngModel)]="questionnaire.febriciteMesure" name="febriciteMesure" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Écoulement liquidien</label>
+            <select [(ngModel)]="questionnaire.ecoulementLiquide" name="ecoulementLiquide" (change)="markAsDirty()">
+              <option value="">Non spécifié</option>
+              <option value="RUPTURE_POCHE">Rupture de la poche</option>
+              <option value="AUTRE">Autre</option>
+              <option value="NON">Aucun</option>
+            </select>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.depigmentationPeau" name="depigmentationPeau" (change)="markAsDirty()"/>
+              Dépigmentation de la peau (observation)
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Pathologies -->
+      <section class="form-section">
+        <h2>Pathologies (CPPDN)</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Hypertension artérielle (HTA)</label>
+            <div class="sub-fields">
+              <input type="number" placeholder="Systolique" [(ngModel)]="questionnaire.hypertencionArterielle.systolique" name="hta_sys" (change)="markAsDirty()"/>
+              <input type="number" placeholder="Diastolique" [(ngModel)]="questionnaire.hypertencionArterielle.diastolique" name="hta_dia" (change)="markAsDirty()"/>
+            </div>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.dreapanocytose" name="dreapanocytose" (change)="markAsDirty()"/>
+              Drépanocytose (Frottis sanguin ou électrophorèse)
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Diabète -->
+      <section class="form-section">
+        <h2>Dépistage du diabète</h2>
+        <div class="form-grid">
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.diabetePreexistant.present" name="diab_pre" (change)="markAsDirty()"/>
+              Diabète préexistant
+            </label>
+          </div>
+          <div class="form-group" *ngIf="questionnaire.diabetePreexistant?.present">
+            <label>Valeurs (à jeun / 2h après)</label>
+            <input type="text" [(ngModel)]="questionnaire.diabetePreexistant.jeun" name="diab_jeun" placeholder="Ex: >= 5,1 mM" (change)="markAsDirty()"/>
+          </div>
+
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.diabeteGestationnel.present" name="diab_gest" (change)="markAsDirty()"/>
+              Diabète gestationnel
+            </label>
+          </div>
+          <div class="form-group" *ngIf="questionnaire.diabeteGestationnel?.present">
+            <label>Description</label>
+            <textarea [(ngModel)]="questionnaire.diabeteGestationnel.description" name="diab_gest_desc" placeholder="Femme > 35 ans, surpoids/obésité..." (change)="markAsDirty()"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Examens -->
+      <section class="form-section">
+        <h2>Examens et tests biologiques</h2>
+        <div class="form-grid">
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.bandelette.present" name="bandel" (change)="markAsDirty()"/>
+              Bandelette urinaire (détection diabète ou maladie rénale)
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.echographie.present" name="echo" (change)="markAsDirty()"/>
+              Échographie
+            </label>
+          </div>
+          <div class="form-group" *ngIf="questionnaire.echographie?.present">
+            <label>Description</label>
+            <textarea [(ngModel)]="questionnaire.echographie.description" name="echo_desc" placeholder="Utérus vide, position fœtus..." (change)="markAsDirty()"></textarea>
+          </div>
+
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.dosageBHCG.present" name="bhcg" (change)="markAsDirty()"/>
+              Dosage sanguin de B-HCG
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.vih" name="vih" (change)="markAsDirty()"/>
+              VIH
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.hepatite" name="hepatite" (change)="markAsDirty()"/>
+              Hépatite
+            </label>
+          </div>
+          <div class="form-group checkbox">
+            <label>
+              <input type="checkbox" [(ngModel)]="questionnaire.glycemie" name="glycemie" (change)="markAsDirty()"/>
+              Glycémie
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Groupes Sanguins -->
+      <section class="form-section">
+        <h2>Groupes sanguins et rhésus</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Groupe sanguin mère</label>
+            <input type="text" [(ngModel)]="questionnaire.groupeSanguinMere" name="groupeSang_mere" placeholder="O, A, B, AB" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Rhésus mère</label>
+            <input type="text" [(ngModel)]="questionnaire.rhesusMere" name="rhesus_mere" placeholder="+ ou -" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Groupe sanguin père</label>
+            <input type="text" [(ngModel)]="questionnaire.groupeSanguinPere" name="groupeSang_pere" placeholder="O, A, B, AB" (change)="markAsDirty()"/>
+          </div>
+          <div class="form-group">
+            <label>Rhésus père</label>
+            <input type="text" [(ngModel)]="questionnaire.rhesusPere" name="rhesus_pere" placeholder="+ ou -" (change)="markAsDirty()"/>
+          </div>
+        </div>
+        <div class="note">
+          💡 Important: Compatibilité si rhésus négatif (mère) - demander la présence du père
+        </div>
+      </section>
+
+      <!-- Section Traitements -->
+      <section class="form-section">
+        <h2>Traitements et vaccinations</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Traitements médicaux actuels</label>
+            <textarea [(ngModel)]="questionnaire.traitementsMedicaux" name="traitements" placeholder="Lister les médicaments..." (change)="markAsDirty()"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Vaccinations</label>
+            <select [(ngModel)]="questionnaire.vaccinations" name="vaccinations" (change)="markAsDirty()">
+              <option value="">Non spécifié</option>
+              <option value="A_JOUR">À jour ou non pas de risques</option>
+              <option value="NON_A_JOUR">Non à jour</option>
+              <option value="INCONNU">Inconnu</option>
+            </select>
+          </div>
+        </div>
+        <div class="note">
+          💡 Vaccins possibles pendant la grossesse
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="retour()">Annuler</button>
+        <button type="button" class="btn-secondary" *ngIf="questionnaire?.id && questionnaire?.statut !== 'VALIDE'" (click)="valider()">Valider</button>
+        <button type="submit" class="btn-primary" [disabled]="!hasChanges">Enregistrer</button>
+      </div>
+    </form>
+  </main>
+</div>

@@ -1,0 +1,178 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="8" y="1" width="4" height="18" rx="2" fill="white"/>
+          <rect x="1" y="8" width="18" height="4" rx="2" fill="white"/>
+        </svg>
+      </div>
+      <span>MaternaCare</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        Tableau de bord
+      </a>
+      <a class="nav-item active" routerLink="/patientes">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Patientes
+      </a>
+      <a class="nav-item" routerLink="/visites">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Visites
+      </a>
+      <a class="nav-item" routerLink="/kit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 5h12M3 2h10c1 0 1.5.5 1.5 1.5v9c0 1-.5 1.5-1.5 1.5H3c-1 0-1.5-.5-1.5-1.5v-9C1.5 2.5 2 2 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Kit
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="medecin-info" *ngIf="medecin">
+        <div class="avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
+        <div class="medecin-details">
+          <span class="medecin-nom">Dr. {{ medecin.nom }}</span>
+          <span class="medecin-email">{{ medecin.identifiant }}</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div><span>Chargement du dossier...</span>
+    </div>
+
+    <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div *ngIf="!isLoading && patiente">
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <button class="back-btn" (click)="retourListe()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Patientes
+        </button>
+        <span class="breadcrumb-sep">/</span>
+        <span>{{ patiente.nomComplet }}</span>
+      </div>
+
+      <!-- En-tête patiente -->
+      <div class="patiente-header-card">
+        <div class="patiente-avatar-lg">{{ getInitiales(patiente.nomComplet) }}</div>
+        <div class="patiente-info-main">
+          <h1>{{ patiente.nomComplet }}</h1>
+          <div class="patiente-meta">
+            <span *ngIf="patiente.dateNaissance">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Née le {{ patiente.dateNaissance | date:'dd/MM/yyyy' }} · {{ getAge(patiente.dateNaissance) }}
+            </span>
+            <span *ngIf="patiente.telephone">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 2h3l1.5 3.5-1.75 1.25a9 9 0 0 0 3.5 3.5L10.5 8.5 14 10v3a1 1 0 0 1-1 1C6.268 14 2 9.732 2 3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              {{ patiente.telephone }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Arbre généalogique -->
+      <div class="section-header-row">
+        <h2>Relations familiales</h2>
+        <button class="btn-primary" (click)="allerArbreFamille()">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 9c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1m8-2c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1M7 2C5.9 2 5 2.9 5 4s.9 2 2 2 2-.9 2-2-.9-2-2-2m-2 9h4.5M6 7.5V11M10 7.5V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voir l'arbre généalogique
+        </button>
+      </div>
+
+      <!-- Section Grossesses -->
+      <div class="section-header-row">
+        <h2>Grossesses</h2>
+        <button class="btn-primary" (click)="showFormulaireGrossesse = !showFormulaireGrossesse">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Nouvelle grossesse
+        </button>
+      </div>
+
+      <!-- Formulaire nouvelle grossesse -->
+      <div class="form-card" *ngIf="showFormulaireGrossesse">
+        <h3>Nouvelle grossesse</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date de début</label>
+            <input type="date" [(ngModel)]="nouvelleGrossesse.dateDebut" name="dateDebut"/>
+          </div>
+          <div class="form-group">
+            <label>Date d'accouchement prévue</label>
+            <input type="date" [(ngModel)]="nouvelleGrossesse.dateAccouchementPrevue" name="datePrevue"/>
+          </div>
+          <div class="form-group">
+            <label>Niveau de risque</label>
+            <select [(ngModel)]="nouvelleGrossesse.niveauRisque" name="risque">
+              <option value="BAS">Bas</option>
+              <option value="MOYEN">Moyen</option>
+              <option value="HAUT">Haut</option>
+            </select>
+          </div>
+        </div>
+        <div class="error-banner" *ngIf="grossesseError">{{ grossesseError }}</div>
+        <div class="form-actions">
+          <button class="btn-secondary" (click)="showFormulaireGrossesse = false">Annuler</button>
+          <button class="btn-primary" (click)="ajouterGrossesse()" [disabled]="savingGrossesse">
+            <span *ngIf="!savingGrossesse">Créer la grossesse</span>
+            <span *ngIf="savingGrossesse" class="spinner-sm"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Liste des grossesses -->
+      <div class="empty-state" *ngIf="!patiente.grossesses || patiente.grossesses.length === 0">
+        <p>Aucune grossesse enregistrée pour cette patiente.</p>
+      </div>
+
+      <div class="grossesses-list" *ngIf="patiente.grossesses && patiente.grossesses.length > 0">
+        <div class="grossesse-card" *ngFor="let g of patiente.grossesses">
+          <div class="grossesse-top">
+            <div class="grossesse-info">
+              <div class="grossesse-title">
+                Grossesse #{{ g.id }}
+                <span class="statut-badge" [ngClass]="g.statut === 'EN_COURS' ? 'statut-encours' : 'statut-termine'">
+                  {{ g.statut === 'EN_COURS' ? 'En cours' : 'Terminée' }}
+                </span>
+              </div>
+              <div class="grossesse-details">
+                <span *ngIf="g.dateDebut">Début : {{ g.dateDebut | date:'dd/MM/yyyy' }} · {{ getSemainesGrossesse(g.dateDebut) }}</span>
+                <span *ngIf="g.dateAccouchementPrevue">· Accouchement prévu : {{ g.dateAccouchementPrevue | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <span class="badge" [ngClass]="getBadgeClass(g.niveauRisque || '')" *ngIf="g.niveauRisque">
+              {{ g.niveauRisque }}
+            </span>
+          </div>
+          <div class="grossesse-actions">
+            <button class="btn-outline" (click)="voirVisites(g.id)">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Historique des visites
+            </button>
+            <button class="btn-outline" (click)="ouvrirFormulaire(g.id)">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 2h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m9 3H5m8 3H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Formulaire de suivi
+            </button>
+            <button class="btn-primary" (click)="creerVisite(g.id)" *ngIf="g.statut === 'EN_COURS'">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Nouvelle visite
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

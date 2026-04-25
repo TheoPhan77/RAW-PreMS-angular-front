@@ -1,0 +1,274 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="8" y="1" width="4" height="18" rx="2" fill="white"/>
+          <rect x="1" y="8" width="18" height="4" rx="2" fill="white"/>
+        </svg>
+      </div>
+      <span>MaternaCare</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        Tableau de bord
+      </a>
+      <a class="nav-item active" routerLink="/patientes">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Patientes
+      </a>
+      <a class="nav-item" routerLink="/visites">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Visites
+      </a>
+      <a class="nav-item" routerLink="/kit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 5h12M3 2h10c1 0 1.5.5 1.5 1.5v9c0 1-.5 1.5-1.5 1.5H3c-1 0-1.5-.5-1.5-1.5v-9C1.5 2.5 2 2 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Kit
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="medecin-info" *ngIf="medecin">
+        <div class="avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
+        <div class="medecin-details">
+          <span class="medecin-nom">Dr. {{ medecin.nom }}</span>
+          <span class="medecin-email">{{ medecin.identifiant }}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <span>Chargement du formulaire...</span>
+    </div>
+
+    <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="success-banner" *ngIf="successMessage">{{ successMessage }}</div>
+
+    <div *ngIf="!isLoading && patiente && grossesse">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <button class="back-btn" (click)="retourFiche()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dossier patient
+        </button>
+        <span class="breadcrumb-sep">/</span>
+        <span>Formulaire de suivi</span>
+      </div>
+
+      <!-- En-tête -->
+      <div class="patiente-header-card">
+        <div class="patiente-avatar-lg">{{ getInitiales(patiente.nomComplet) }}</div>
+        <div class="patiente-info-main">
+          <h1>{{ patiente.nomComplet }}</h1>
+          <div class="patiente-meta">
+            <span>Suivi de grossesse - {{ getAgeGrossesse() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <form class="formulaire-container">
+        
+        <!-- Section 1: Antécédents médicaux -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Antécédents médicaux</h2>
+            <span class="badge-readonly">Lecture seule</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="antecedentsMedicaux">Antécédents médicaux personnels</label>
+            <textarea 
+              id="antecedentsMedicaux" 
+              [(ngModel)]="formulaire.antecedentsMedicaux" 
+              name="antecedentsMedicaux"
+              class="form-control readonly"
+              disabled
+              placeholder="Aucun antécédent saisi"
+              rows="3"></textarea>
+            <small class="text-muted">À compléter par la patiente lors de sa première visite</small>
+          </div>
+
+          <div class="form-group">
+            <label for="antecedentsFamiliaux">Antécédents familiaux</label>
+            <textarea 
+              id="antecedentsFamiliaux" 
+              [(ngModel)]="formulaire.antecedentsFamiliaux" 
+              name="antecedentsFamiliaux"
+              class="form-control readonly"
+              disabled
+              placeholder="Aucun antécédent saisi"
+              rows="3"></textarea>
+            <small class="text-muted">Maladies familiales, allergies, etc.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="facteurRisque">Facteurs de risque identifiés</label>
+            <textarea 
+              id="facteurRisque" 
+              [(ngModel)]="formulaire.facteurRisque" 
+              name="facteurRisque"
+              class="form-control readonly"
+              disabled
+              placeholder="Aucun facteur de risque saisi"
+              rows="3"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 2: Informations de grossesse -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Informations de grossesse</h2>
+            <span class="badge-readonly">Lecture seule</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="dateDerniereRegles">Date des dernières règles</label>
+              <input 
+                type="date" 
+                id="dateDerniereRegles" 
+                [(ngModel)]="formulaire.dateDerniereRegles" 
+                name="dateDerniereRegles"
+                class="form-control readonly"
+                disabled>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="dateConceptionEstimee">Date de conception estimée</label>
+              <input 
+                type="date" 
+                id="dateConceptionEstimee" 
+                [(ngModel)]="formulaire.dateConceptionEstimee" 
+                name="dateConceptionEstimee"
+                class="form-control readonly"
+                disabled>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="nombreGrossessePrecedente">Nombre de grossesses précédentes</label>
+              <input 
+                type="number" 
+                id="nombreGrossessePrecedente" 
+                [(ngModel)]="formulaire.nombreGrossessePrecedente" 
+                name="nombreGrossessePrecedente"
+                class="form-control readonly"
+                disabled
+                min="0">
+            </div>
+            <div class="form-group col-md-6">
+              <label for="nombreAccouchement">Nombre d'accouchements antérieurs</label>
+              <input 
+                type="number" 
+                id="nombreAccouchement" 
+                [(ngModel)]="formulaire.nombreAccouchement" 
+                name="nombreAccouchement"
+                class="form-control readonly"
+                disabled
+                min="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Suivi de grossesse -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Suivi de grossesse</h2>
+            <span class="badge-readonly">Lecture seule</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="tensionArterielle">Tension artérielle (mmHg)</label>
+              <input 
+                type="text" 
+                id="tensionArterielle" 
+                [(ngModel)]="formulaire.tensionArterielle" 
+                name="tensionArterielle"
+                class="form-control readonly"
+                disabled
+                placeholder="ex: 120/80">
+              <small class="text-muted">Sistolique/Diastolique</small>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="poids">Poids (kg)</label>
+              <input 
+                type="number" 
+                id="poids" 
+                [(ngModel)]="formulaire.poids" 
+                name="poids"
+                class="form-control readonly"
+                disabled
+                step="0.1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="hauteurUterus">Hauteur utérine (cm)</label>
+              <input 
+                type="number" 
+                id="hauteurUterus" 
+                [(ngModel)]="formulaire.hauteurUterus" 
+                name="hauteurUterus"
+                class="form-control readonly"
+                disabled
+                step="0.1">
+            </div>
+            <div class="form-group col-md-6">
+              <label for="hemoglobine">Hémoglobine (g/dL)</label>
+              <input 
+                type="number" 
+                id="hemoglobine" 
+                [(ngModel)]="formulaire.hemoglobine" 
+                name="hemoglobine"
+                class="form-control readonly"
+                disabled
+                step="0.1">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Notes du médecin -->
+        <div class="form-section editable-section">
+          <div class="section-header">
+            <h2>Notes et observations du médecin</h2>
+            <span class="badge-editable">Éditable</span>
+          </div>
+
+          <div class="form-group">
+            <label for="notesMedecin">Notes cliniques et recommandations</label>
+            <textarea 
+              id="notesMedecin" 
+              [(ngModel)]="formulaire.notesMedecin" 
+              name="notesMedecin"
+              class="form-control editable"
+              placeholder="Entrez vos observations et recommandations cliniques..."
+              rows="6"></textarea>
+            <small class="text-muted">Vous pouvez ajouter vos notes, observations, et recommandations pour le suivi de cette grossesse.</small>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="retourFiche()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Retour
+          </button>
+          <button type="button" class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 2h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m0 10h12M5 5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {{ isSaving ? 'Sauvegarde en cours...' : 'Sauvegarder les notes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:host{display:block;height:100vh;font-family:'DM Sans',sans-serif;}
+
+.questionnaire-list-container{display:flex;height:100vh;background:#f4f6f9;}
+
+/* ── Sidebar ── */
+.sidebar{width:240px;flex-shrink:0;background:#0e1f2e;display:flex;flex-direction:column;padding:1.5rem 1rem;}
+.sidebar-brand{display:flex;align-items:center;gap:10px;margin-bottom:2rem;padding:0 .5rem;}
+.brand-icon{width:34px;height:34px;background:#1a7fa8;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar-brand span{font-family:'Lora',serif;font-size:15px;font-weight:600;color:#e8f4f8;}
+
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13.5px;color:rgba(200,225,235,0.5);text-decoration:none;transition:all .15s;cursor:pointer;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(200,225,235,0.85);}
+.nav-item.active{background:rgba(26,127,168,0.25);color:#7db8d4;}
+
+.sidebar-footer{border-top:.5px solid rgba(255,255,255,0.08);padding-top:1rem;display:flex;flex-direction:column;gap:12px;}
+.medecin-info{display:flex;align-items:center;gap:10px;padding:0 4px;}
+.avatar{width:34px;height:34px;background:#1a7fa8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:white;flex-shrink:0;}
+.medecin-details{display:flex;flex-direction:column;overflow:hidden;}
+.medecin-nom{font-size:13px;font-weight:500;color:#e8f4f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.medecin-id{font-size:11px;color:rgba(200,225,235,0.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.btn-logout{display:flex;align-items:center;gap:8px;padding:8px 12px;background:transparent;border:.5px solid rgba(255,255,255,0.1);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(200,225,235,0.45);cursor:pointer;width:100%;transition:all .15s;}
+.btn-logout:hover{background:rgba(26,127,168,0.15);color:#a8d4e8;}
+
+/* ── Main ── */
+.main-content{flex:1;overflow-y:auto;padding:2rem 2.5rem;}
+
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;gap:20px;}
+.back-btn{display:flex;align-items:center;gap:5px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:13px;color:#1a7fa8;cursor:pointer;padding:0;margin-bottom:8px;}
+
+.page-header h1{font-family:'Lora',serif;font-size:24px;font-weight:500;color:#0d2438;margin-bottom:3px;}
+.page-header p{font-size:13px;color:#5a7a8a;}
+
+.header-actions{display:flex;align-items:center;gap:12px;}
+.btn-primary{display:flex;align-items:center;gap:7px;padding:9px 18px;background:#1a7fa8;border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;color:white;cursor:pointer;transition:background .15s;}
+.btn-primary:hover:not(:disabled){background:#156a90;}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+
+/* État vide */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem;text-align:center;color:#5a7a8a;min-height:400px;}
+.empty-state svg{margin-bottom:1.5rem;opacity:.4;}
+.empty-state h2{font-family:'Lora',serif;font-size:18px;color:#0d2438;margin-bottom:.5rem;}
+.empty-state p{margin-bottom:1.5rem;}
+
+/* Grille de questionnaires */
+.questionnaires-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;}
+@media(max-width:1024px){.questionnaires-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}}
+@media(max-width:768px){.questionnaires-grid{grid-template-columns:1fr;}}
+
+/* Carte questionnaire */
+.questionnaire-card{background:white;border:.5px solid #d5e0e8;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:all .15s;display:flex;flex-direction:column;}
+.questionnaire-card:hover{border-color:#1a7fa8;box-shadow:0 4px 12px rgba(26,127,168,.1);}
+
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:1.25rem;border-bottom:.5px solid #e0e8f0;background:rgba(26,127,168,.02);}
+.card-header h3{font-family:'Lora',serif;font-size:15px;font-weight:500;color:#0d2438;margin-bottom:4px;}
+.card-header .date{font-size:12px;color:#5a7a8a;}
+
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.badge.brouillon{background:#fef3e8;color:#c86820;}
+.badge.complet{background:#e8f5e8;color:#2a6e2a;}
+.badge.valide{background:#d5e8f4;color:#1a7fa8;}
+
+.card-body{padding:1.25rem;}
+
+.info-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:10px;gap:12px;}
+.info-row .label{color:#5a7a8a;font-weight:500;}
+.info-row .value{color:#0d2438;font-weight:500;}
+.info-row .risk-indicator{color:#c86820;font-weight:600;}
+
+.alerts{display:flex;flex-direction:column;gap:8px;margin-top:1rem;padding-top:1rem;border-top:.5px solid #e0e8f0;}
+.alert{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:rgba(200,136,32,.05);border-left:2px solid #c86820;border-radius:4px;font-size:12px;color:#6b5520;}
+.alert-icon{font-size:14px;}
+.alert-text{flex:1;}
+
+.card-footer{display:flex;gap:8px;padding:1rem;border-top:.5px solid #e0e8f0;justify-content:flex-end;}
+
+.btn-action{display:flex;align-items:center;gap:5px;padding:6px 12px;border:none;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;}
+
+.btn-action.primary{background:#1a7fa8;color:white;}
+.btn-action.primary:hover:not(:disabled){background:#156a90;}
+.btn-action.primary:disabled{opacity:.5;cursor:not-allowed;}
+
+.btn-action.secondary{background:#d5e8f4;color:#1a7fa8;}
+.btn-action.secondary:hover{background:#cfe5f3;}
+
+.btn-action.danger{background:#fde8e8;color:#c02020;}
+.btn-action.danger:hover{background:#fdd8d8;}
