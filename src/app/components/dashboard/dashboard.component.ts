@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
+import { VisiteService } from '../../services/visite.service';
 import { Patiente } from '../../models/patient.model';
+import { Visite } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
@@ -18,12 +21,14 @@ export class DashboardComponent implements OnInit {
 
   medecin: Medecin | null = null;
   patientes: Patiente[] = [];
+  visites: Visite[] = [];
   isLoading = true;
   errorMessage = '';
 
   constructor(
     private authService: AuthService,
     private patientService: PatientService,
+    private visiteService: VisiteService,
     private router: Router
   ) {}
 
@@ -32,18 +37,19 @@ export class DashboardComponent implements OnInit {
       this.medecin = medecin;
     });
 
-    this.patientService.getPatientes().subscribe({
-      next: (data) => {
-        this.patientes = data;
+    forkJoin({
+      patientes: this.patientService.getPatientes(),
+      visites: this.visiteService.getAllVisites()
+    }).subscribe({
+      next: ({ patientes, visites }) => {
+        this.patientes = patientes;
+        this.visites = visites;
         this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
-        if (err.status === 401) {
-          this.router.navigate(['/login']);
-        } else {
-          this.errorMessage = 'Impossible de charger les patientes.';
-        }
+        if (err.status === 401) this.router.navigate(['/login']);
+        else this.errorMessage = 'Impossible de charger les données.';
       }
     });
   }
@@ -107,6 +113,14 @@ export class DashboardComponent implements OnInit {
     return this.isVisiteur
       ? `Bonjour, ${nom} — Bonne tournée`
       : `Bonjour, ${nom}`;
+  }
+
+  get visitesDerniers30Jours(): number {
+    const limite = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return this.visites.filter(v => {
+      const ref = v.creeLe || v.dateVisite;
+      return ref && new Date(ref).getTime() >= limite;
+    }).length;
   }
 
   get grossessesAttenteValidation(): number {
