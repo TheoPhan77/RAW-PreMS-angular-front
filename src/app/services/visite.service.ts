@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Visite, CreateVisiteRequest } from '../models/visite.model';
+import { Visite, CreateVisiteRequest, CreateMesureRequest } from '../models/visite.model';
 
 @Injectable({
   providedIn: 'root'
@@ -35,5 +35,10 @@ export class VisiteService {
   // PUT /visites/{id}
   modifierVisite(id: number, visite: CreateVisiteRequest): Observable<Visite> {
     return this.http.put<Visite>(`${this.apiUrl}/${id}`, visite);
+  }
+
+  // POST /visites/{id}/mesures
+  ajouterMesure(visiteId: number, mesure: CreateMesureRequest): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${visiteId}/mesures`, mesure);
   }
 }

@@ -94,7 +94,9 @@ export class PatienteFicheComponent implements OnInit {
     }
   }
 
-  voirVisites(grossesseId: number): void { this.router.navigate(['/visites/grossesse', grossesseId]); }
+  voirVisites(grossesseId: number): void {
+    this.router.navigate(['/visites/grossesse', grossesseId], { queryParams: { patienteId: this.patienteId } });
+  }
   creerVisite(grossesseId: number): void {
     this.router.navigate(['/visites/nouvelle'], { queryParams: { grossesseId, patienteId: this.patienteId } });
   }

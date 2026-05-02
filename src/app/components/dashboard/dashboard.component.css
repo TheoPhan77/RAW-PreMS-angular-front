@@ -397,6 +397,37 @@
 
 .info-link:hover { text-decoration: underline; }
 
+/* Variante terrain (visiteur) */
+.info-card-terrain {
+  background: linear-gradient(135deg, #EEF4FF, #E8F0FE);
+  border-color: #A8C4F0;
+}
+.info-card-terrain .info-icon { color: #2563EB; box-shadow: 0 1px 4px rgba(37,99,235,0.12); }
+.info-card-terrain .info-title { color: #1A3A6B; }
+.info-card-terrain .info-text { color: #3A5A8B; }
+.info-card-terrain .info-link { color: #2563EB; }
+
+/* Badge rôle dans le topbar */
+.role-chip {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.chip-principal {
+  background: #E8F5EC;
+  color: #1A6B3A;
+  border: 1px solid #A8DDB8;
+}
+.chip-visiteur {
+  background: #EEF4FF;
+  color: #2563EB;
+  border: 1px solid #A8C4F0;
+}
+
 /* ══════════════════════════════════════
    LOADING / ERROR
 ══════════════════════════════════════ */

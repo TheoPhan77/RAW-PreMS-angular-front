@@ -93,9 +93,28 @@ export class DashboardComponent implements OnInit {
     return patiente.grossesses?.some(g => g.statut === 'EN_COURS') ?? false;
   }
 
+  get isPrincipal(): boolean { return this.authService.isPrincipal(); }
+  get isVisiteur(): boolean { return this.authService.isVisiteur(); }
+
   get todayLabel(): string {
     return new Date().toLocaleDateString('fr-FR', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
+  }
+
+  get salutation(): string {
+    const nom = this.medecin?.nom?.split(' ')[0] ?? '';
+    return this.isVisiteur
+      ? `Bonjour, ${nom} — Bonne tournée`
+      : `Bonjour, ${nom}`;
+  }
+
+  get grossessesAttenteValidation(): number {
+    return this.patientes.reduce((count, p) => {
+      const enAttente = p.grossesses?.filter(g =>
+        g.statut === 'EN_COURS'
+      ).length ?? 0;
+      return count + enAttente;
+    }, 0);
   }
 }

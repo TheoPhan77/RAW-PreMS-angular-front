@@ -70,6 +70,14 @@ export class AuthService {
     return this.getTokenFromLocalStorage();
   }
 
+  isPrincipal(): boolean {
+    return this.medecinSubject.getValue()?.role === 'PRINCIPAL';
+  }
+
+  isVisiteur(): boolean {
+    return this.medecinSubject.getValue()?.role === 'VISITEUR';
+  }
+
   isAuthenticated(): boolean {
     const token = this.getTokenFromLocalStorage();
     if (!token) return false;

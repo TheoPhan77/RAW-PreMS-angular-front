@@ -22,11 +22,20 @@ export class VisitesHistoriqueComponent implements OnInit {
   visites: Visite[] = [];
   grossesseId = 0;
   patienteId: string | number = 0;
+  nomPatiente = '';
   isLoading = true;
   errorMessage = '';
 
   visiteEnEdition: Visite | null = null;
+  titreEdition = '';
   notesEdition = '';
+  dateEdition = '';
+  mesuresEdition = [
+    { code: 'POIDS',         label: 'Poids',              unite: 'kg',   type: 'num',   actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
+    { code: 'TAILLE',        label: 'Taille',             unite: 'cm',   type: 'num',   actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
+    { code: 'TENSION',       label: 'Tension artérielle', unite: 'mmHg', type: 'texte', actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
+    { code: 'FREQ_CARDIAQUE',label: 'Fréquence cardiaque',unite: 'bpm',  type: 'num',   actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
+  ];
   isSaving = false;
   editError = '';
 
@@ -42,9 +51,14 @@ export class VisitesHistoriqueComponent implements OnInit {
     this.authService.medecin$.subscribe(m => this.medecin = m);
 
     this.grossesseId = Number(this.route.snapshot.paramMap.get('grossesseId'));
-
-    // Récupère patienteId depuis queryParam pour pouvoir revenir à la bonne fiche
     this.patienteId = this.route.snapshot.queryParamMap.get('patienteId') ?? 0;
+
+    if (this.patienteId) {
+      this.patientService.getPatiente(String(this.patienteId)).subscribe({
+        next: (p) => this.nomPatiente = p.nomComplet,
+        error: () => {}
+      });
+    }
 
     this.visiteService.getVisitesGrossesse(this.grossesseId).subscribe({
       next: (data) => {
@@ -52,6 +66,18 @@ export class VisitesHistoriqueComponent implements OnInit {
           new Date(b.dateVisite).getTime() - new Date(a.dateVisite).getTime()
         );
         this.isLoading = false;
+
+        // Si patienteId manquait dans l'URL, le récupérer depuis la première visite
+        if (!this.patienteId || this.patienteId === 0 || this.patienteId === '0') {
+          const pid = data.find(v => v.patienteId)?.patienteId;
+          if (pid) {
+            this.patienteId = pid;
+            this.patientService.getPatiente(pid).subscribe({
+              next: (p) => this.nomPatiente = p.nomComplet,
+              error: () => {}
+            });
+          }
+        }
       },
       error: () => {
         this.isLoading = false;
@@ -61,15 +87,26 @@ export class VisitesHistoriqueComponent implements OnInit {
   }
 
   nouvelleVisite(): void {
-    this.router.navigate(['/visites/nouvelle'], {
-      queryParams: { grossesseId: this.grossesseId, patienteId: this.patienteId }
-    });
+    const params: any = { grossesseId: this.grossesseId };
+    if (this.patienteId && this.patienteId !== 0 && this.patienteId !== '0') {
+      params.patienteId = this.patienteId;
+    }
+    this.router.navigate(['/visites/nouvelle'], { queryParams: params });
   }
 
   commencerEdition(visite: Visite): void {
     this.visiteEnEdition = visite;
+    this.titreEdition = visite.titre ?? '';
     this.notesEdition = visite.notes ?? '';
+    this.dateEdition = visite.dateVisite ? visite.dateVisite.split('T')[0] : new Date().toISOString().split('T')[0];
     this.editError = '';
+    // Pré-remplir les mesures depuis la visite existante
+    this.mesuresEdition.forEach(m => {
+      const existing = visite.mesures?.find(vm => vm.code === m.code);
+      m.actif = !!existing;
+      m.valeurNum = existing?.valeurNum;
+      m.valeurTexte = existing?.valeurTexte ?? '';
+    });
   }
 
   annulerEdition(): void {
@@ -84,25 +121,34 @@ export class VisitesHistoriqueComponent implements OnInit {
 
     const payload: CreateVisiteRequest = {
       grossesseId: this.visiteEnEdition.grossesseId,
+      titre: this.titreEdition || undefined,
       notes: this.notesEdition,
-      mesures: this.visiteEnEdition.mesures?.map(m => ({
-        code: m.code,
-        valeurNum: m.valeurNum,
-        valeurTexte: m.valeurTexte,
-        unite: m.unite
-      }))
+      dateVisite: this.dateEdition,
+      mesures: this.mesuresEdition
+        .filter(m => m.actif)
+        .map(m => ({
+          code: m.code,
+          valeurNum: m.type === 'num' ? m.valeurNum : undefined,
+          valeurTexte: m.type === 'texte' ? m.valeurTexte : undefined,
+          unite: m.unite
+        }))
     };
 
+    console.log('[Payload envoyé] titre:', this.titreEdition, '| payload.titre:', payload.titre);
     this.visiteService.modifierVisite(this.visiteEnEdition.id, payload).subscribe({
       next: (updated) => {
+        console.log('[Modification] titre reçu:', updated?.titre ?? '⚠️ NULL/UNDEFINED');
+        console.log('[Modification] Réponse complète:', JSON.stringify(updated));
         const idx = this.visites.findIndex(v => v.id === updated.id);
-        if (idx !== -1) this.visites[idx] = updated;
+        if (idx !== -1) this.visites = this.visites.map((v, i) => i === idx ? updated : v);
         this.visiteEnEdition = null;
         this.isSaving = false;
       },
-      error: () => {
+      error: (err) => {
         this.isSaving = false;
-        this.editError = 'Erreur lors de la modification.';
+        const detail = err?.error?.message || err?.error || '';
+        this.editError = `Erreur ${err?.status ?? ''} lors de la modification.${detail ? ' — ' + detail : ''}`;
+        console.error('[VisitesHistorique] Erreur modification:', err);
       }
     });
   }

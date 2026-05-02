@@ -3,6 +3,7 @@ export interface Questionnaire {
   patienteId: string;
   grossesseId: number;
   statut?: 'BROUILLON' | 'COMPLET' | 'VALIDE';
+  niveauRisqueCalcule?: 'BAS' | 'MOYEN' | 'HAUT';
   dateCreation?: string;
   dateModification?: string;
 
