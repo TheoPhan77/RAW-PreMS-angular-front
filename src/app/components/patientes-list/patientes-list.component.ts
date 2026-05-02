@@ -6,11 +6,12 @@ import { PatientService } from '../../services/patient.service';
 import { AuthService } from '../../services/auth.service';
 import { Patiente } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-patientes-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent],
   templateUrl: './patientes-list.component.html',
   styleUrl: './patientes-list.component.css'
 })

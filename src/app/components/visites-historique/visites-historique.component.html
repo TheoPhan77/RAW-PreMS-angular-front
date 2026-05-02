@@ -1,49 +1,5 @@
 <div class="dashboard-layout">
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <rect x="8" y="1" width="4" height="18" rx="2" fill="white"/>
-          <rect x="1" y="8" width="18" height="4" rx="2" fill="white"/>
-        </svg>
-      </div>
-      <span>MaternaCare</span>
-    </div>
-    <nav class="sidebar-nav">
-      <a class="nav-item" routerLink="/dashboard">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
-        Tableau de bord
-      </a>
-      <a class="nav-item" routerLink="/patientes">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Patientes
-      </a>
-      <a class="nav-item active" routerLink="/visites">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Visites
-      </a>
-      <a class="nav-item" routerLink="/kit">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M2 5h12M3 2h10c1 0 1.5.5 1.5 1.5v9c0 1-.5 1.5-1.5 1.5H3c-1 0-1.5-.5-1.5-1.5v-9C1.5 2.5 2 2 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
-        </svg>
-        Kit
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="medecin-info" *ngIf="medecin">
-        <div class="avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
-        <div class="medecin-details">
-          <span class="medecin-nom">Dr. {{ medecin.nom }}</span>
-          <span class="medecin-email">{{ medecin.identifiant }}</span>
-        </div>
-      </div>
-      <button class="btn-logout" (click)="logout()">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Déconnexion
-      </button>
-    </div>
-  </aside>
+  <app-sidebar></app-sidebar>
 
   <main class="main-content">
 
@@ -54,10 +10,10 @@
           Retour
         </button>
         <h1>Historique des visites</h1>
-        <p>Grossesse #{{ grossesseId }}</p>
+        <p class="subtitle">Grossesse #{{ grossesseId }}</p>
       </div>
       <button class="btn-primary" (click)="nouvelleVisite()">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         Nouvelle visite
       </button>
     </div>
@@ -71,9 +27,9 @@
     <div *ngIf="!isLoading && !errorMessage">
 
       <div class="empty-state" *ngIf="visites.length === 0">
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-          <rect x="5" y="8" width="30" height="27" rx="3" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M13 4v8M27 4v8M5 18h30" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <rect x="6" y="9" width="32" height="29" rx="3" stroke="#C8B89A" stroke-width="1.5"/>
+          <path d="M14 5v9M30 5v9M6 19h32" stroke="#C8B89A" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
         <p>Aucune visite enregistrée pour cette grossesse.</p>
         <button class="btn-primary" (click)="nouvelleVisite()">Créer la première visite</button>
@@ -82,40 +38,31 @@
       <div class="visites-timeline" *ngIf="visites.length > 0">
         <div class="visite-card" *ngFor="let v of visites">
 
-          <!-- En-tête de la visite -->
           <div class="visite-header">
             <div class="visite-date-badge">
               <span class="jour">{{ v.dateVisite | date:'dd' }}</span>
-              <span class="mois">{{ v.dateVisite | date:'MMM yyyy' }}</span>
+              <span class="mois">{{ v.dateVisite | date:'MMM' }}</span>
             </div>
             <div class="visite-title-area">
               <span class="visite-title">Visite #{{ v.id }}</span>
-              <span class="visite-medecin">Médecin #{{ v.professionnelId }}</span>
+              <span class="visite-sub">{{ v.dateVisite | date:'EEEE d MMMM yyyy' }}</span>
             </div>
-            <button
-              class="btn-edit"
-              (click)="commencerEdition(v)"
-              *ngIf="visiteEnEdition?.id !== v.id"
-            >
-              <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-                <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+            <button class="btn-edit" (click)="commencerEdition(v)" *ngIf="visiteEnEdition?.id !== v.id">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Modifier
             </button>
           </div>
 
-          <!-- Mesures -->
           <div class="mesures-row" *ngIf="v.mesures && v.mesures.length > 0">
             <div class="mesure-chip" *ngFor="let m of v.mesures">
               <span class="mesure-code">{{ m.code }}</span>
               <span class="mesure-val">
                 {{ m.valeurNum !== null && m.valeurNum !== undefined ? m.valeurNum : m.valeurTexte }}
-                {{ m.unite }}
+                <span *ngIf="m.unite" class="mesure-unite">{{ m.unite }}</span>
               </span>
             </div>
           </div>
 
-          <!-- Notes (lecture) -->
           <div class="visite-notes" *ngIf="v.notes && visiteEnEdition?.id !== v.id">
             <p>{{ v.notes }}</p>
           </div>
@@ -123,7 +70,6 @@
             Aucune note pour cette visite.
           </div>
 
-          <!-- Formulaire d'édition des notes -->
           <div class="edition-zone" *ngIf="visiteEnEdition?.id === v.id">
             <label>Notes cliniques</label>
             <textarea [(ngModel)]="notesEdition" name="notesEdition" rows="4"

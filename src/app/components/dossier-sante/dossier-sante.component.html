@@ -1,0 +1,199 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="loading-state" *ngIf="isLoading"><div class="spinner"></div></div>
+    <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div *ngIf="!isLoading">
+
+      <div class="page-header">
+        <div>
+          <button class="back-btn" (click)="retour()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Retour au dossier
+          </button>
+          <h1>Dossier de santé</h1>
+          <p class="subtitle" *ngIf="patiente">{{ patiente.nomComplet }}</p>
+        </div>
+        <button class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+          <span *ngIf="!isSaving">Sauvegarder</span>
+          <span *ngIf="isSaving" class="spinner-sm"></span>
+        </button>
+      </div>
+
+      <div class="success-banner" *ngIf="successMessage">{{ successMessage }}</div>
+
+      <div class="sections-nav">
+        <button [class.active]="section === 'identification'" (click)="section = 'identification'">1. Identification</button>
+        <button [class.active]="section === 'antecedents'"   (click)="section = 'antecedents'">2. Antécédents</button>
+      </div>
+
+      <!-- ===================== SECTION 1 : Identification ===================== -->
+      <div class="form-card" *ngIf="section === 'identification'">
+        <h2>Informations démographiques</h2>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Lieu de résidence</label>
+            <input type="text" [(ngModel)]="q.lieuResidence" placeholder="Village / Quartier"/>
+          </div>
+          <div class="form-group">
+            <label>Personne pouvant transporter</label>
+            <input type="text" [(ngModel)]="q.personneTransport" placeholder="Nom et contact"/>
+          </div>
+          <div class="form-group">
+            <label>Lieu prévu d'accouchement</label>
+            <select [(ngModel)]="q.lieuPrevuAccouchement">
+              <option value="">Choisir...</option>
+              <option value="MATERNITE">Maternité</option>
+              <option value="DOMICILE">Domicile</option>
+              <option value="CSPS">CSPS</option>
+              <option value="HOPITAL">Hôpital</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Âge de la patiente</label>
+            <input type="number" [(ngModel)]="q.age" min="10" max="60"/>
+          </div>
+          <div class="form-group">
+            <label>Poids (kg)</label>
+            <input type="number" [(ngModel)]="q.poids" step="0.1"/>
+          </div>
+          <div class="form-group">
+            <label>Taille (cm)</label>
+            <input type="number" [(ngModel)]="q.taille" step="0.5"/>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Milieu de vie</label>
+            <select [(ngModel)]="q.milieuVie">
+              <option value="">Choisir...</option>
+              <option value="URBAIN">Urbain</option>
+              <option value="RURAL">Rural</option>
+              <option value="PRECAIRE">Précaire / Zone de conflit</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Situation maritale</label>
+            <select [(ngModel)]="q.coupleStable">
+              <option [ngValue]="null">Non renseigné</option>
+              <option [ngValue]="true">Couple stable</option>
+              <option [ngValue]="false">Couple instable / seule</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Allaitement prévu</label>
+            <select [(ngModel)]="q.allaitement">
+              <option value="">Choisir...</option>
+              <option value="NATUREL">Naturel</option>
+              <option value="ARTIFICIEL">Artificiel</option>
+              <option value="NON">Non</option>
+            </select>
+          </div>
+        </div>
+
+        <h2>Groupe sanguin</h2>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Groupe sanguin mère</label>
+            <select [(ngModel)]="q.groupeSanguinMere">
+              <option value="">—</option>
+              <option>A</option><option>B</option><option>AB</option><option>O</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rhésus mère</label>
+            <select [(ngModel)]="q.rhesusMere">
+              <option value="">—</option>
+              <option value="POSITIF">Positif (+)</option>
+              <option value="NEGATIF">Négatif (−)</option>
+            </select>
+          </div>
+        </div>
+
+        <h2>Fratrie</h2>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Nombre d'enfants total</label>
+            <input type="number" [(ngModel)]="q.nbEnfantsTotal" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>Nombre d'enfants décédés</label>
+            <input type="number" [(ngModel)]="q.nbEnfantsDecedes" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>Causes des décès</label>
+            <input type="text" [(ngModel)]="q.causesDeces" placeholder="Si applicable"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== SECTION 2 : Antécédents ===================== -->
+      <div class="form-card" *ngIf="section === 'antecedents'">
+        <h2>Antécédents médicaux</h2>
+        <div class="checkbox-grid">
+          <label class="checkbox-item" *ngFor="let a of antecedentsMedicauxRef">
+            <input type="checkbox" [(ngModel)]="antMedSelec[a]"/> {{ a }}
+          </label>
+        </div>
+
+        <h2>Antécédents obstétricaux</h2>
+        <div class="checkbox-grid">
+          <label class="checkbox-item" *ngFor="let a of antecedentsObstetrRef">
+            <input type="checkbox" [(ngModel)]="antObsSelec[a]"/> {{ a }}
+          </label>
+        </div>
+
+        <h2>Antécédent psychiatrique</h2>
+        <div class="form-row-2">
+          <div class="form-group">
+            <select [(ngModel)]="q.antecedentPsychiatrique">
+              <option [ngValue]="null">Non renseigné</option>
+              <option [ngValue]="true">Oui</option>
+              <option [ngValue]="false">Non</option>
+            </select>
+          </div>
+        </div>
+
+        <h2>Traitements médicaux en cours</h2>
+        <div class="form-group">
+          <label>Listez les traitements (un par ligne)</label>
+          <textarea rows="4" placeholder="Fer sulfate 200mg, Acide folique 5mg..."
+            [ngModel]="(q.traitementsMedicaux || []).join('\n')"
+            (ngModelChange)="onTraitementsChange($event)"></textarea>
+        </div>
+
+        <h2>Observance médicamenteuse</h2>
+        <div class="form-row-2">
+          <div class="form-group checkbox-inline">
+            <input type="checkbox" id="fer" [(ngModel)]="q.observanceFer"/>
+            <label for="fer">Prend le fer</label>
+          </div>
+          <div class="form-group checkbox-inline">
+            <input type="checkbox" id="folique" [(ngModel)]="q.observanceAcideFolique"/>
+            <label for="folique">Prend l'acide folique</label>
+          </div>
+        </div>
+
+        <h2>Addictions et mode de vie</h2>
+        <div class="checkbox-grid">
+          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.alcool"/> Alcool</label>
+          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.drogues"/> Drogues</label>
+          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.mutilations"/> Mutilations génitales</label>
+          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.maltraitance"/> Maltraitance</label>
+        </div>
+
+        <div class="form-footer">
+          <button class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+            <span *ngIf="!isSaving">Sauvegarder le dossier</span>
+            <span *ngIf="isSaving" class="spinner-sm"></span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

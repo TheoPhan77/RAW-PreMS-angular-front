@@ -11,6 +11,11 @@ export class VisiteService {
 
   constructor(private http: HttpClient) {}
 
+  // GET /visites
+  getAllVisites(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
+  }
+
   // GET /visites/grossesse/{grossesseId}
   getVisitesGrossesse(grossesseId: number): Observable<Visite[]> {
     return this.http.get<Visite[]>(`${this.apiUrl}/grossesse/${grossesseId}`);

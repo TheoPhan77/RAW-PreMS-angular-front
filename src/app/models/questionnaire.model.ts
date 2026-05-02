@@ -1,141 +1,99 @@
 export interface Questionnaire {
   id?: string;
   patienteId: string;
-  dateCreation?: Date;
-  dateModification?: Date;
-  statut: 'BROUILLON' | 'COMPLET' | 'VALIDE';
-  
-  // Questions démographiques
+  grossesseId: number;
+  statut?: 'BROUILLON' | 'COMPLET' | 'VALIDE';
+  dateCreation?: string;
+  dateModification?: string;
+
+  // Démographique
   dateAccouchementPrevue?: string;
-  dateAccouchementEffective?: string;
   lieuResidence?: string;
   personneTransport?: string;
-  
-  // Âge et facteurs
+  lieuPrevuAccouchement?: string;
+  dateDerniereRegles?: string;
+  semainesAmenorrhees?: number;
   age?: number;
   ageRisque?: boolean;
-  
-  // Antécédents
-  antecedentMedical?: string[];
-  antecedentObstetrique?: string[];
-  antecedentPsychiatrique?: boolean;
-  
+
   // Grossesse
   grossesseMultiple?: boolean;
   nombreGrossesses?: number;
   coupleStable?: boolean;
-  grossesseDesire?: boolean;
-  
+  grossesseDesiree?: boolean;
+
   // Mode de vie
-  milieuVie?: 'PRECAIRE' | 'ZONES_OCCUPEES' | 'NORMAL';
-  allaitement?: boolean;
+  milieuVie?: string;
+  allaitement?: string;
   alcool?: boolean;
-  
-  // Symptômes et signes
-  symptomesMeres?: string[];
-  imc?: number;
-  saignements?: 'ABSENT' | 'DEBUT' | 'ACTUEL';
-  fievre?: boolean;
-  febriciteMesure?: number;
-  ecoulementLiquide?: 'RUPTURE_POCHE' | 'AUTRE' | 'NON';
-  depigmentationPeau?: boolean;
-  
-  // Examens cliniques
-  toucheVaginal?: {
-    perimetre?: number;
-    hauteurUterine?: number;
-  };
-  
-  // Observations
-  observanceMedicaments?: boolean;
-  
-  // Pathologies (CPPDN)
-  hypertencionArterielle?: {
-    systolique?: number;
-    diastolique?: number;
-  };
-  dreapanocytose?: boolean;
-  
-  // Traitements et vaccins
-  traitementsMedicaux?: string[];
-  vaccinations?: 'A_JOUR' | 'NON_A_JOUR' | 'INCONNU';
-  
-  // Groupes sanguins et rhésus
+  drogues?: boolean;
+  mutilations?: boolean;
+  maltraitance?: boolean;
+
+  // Groupe sanguin
   groupeSanguinMere?: string;
   rhesusMere?: string;
   groupeSanguinPere?: string;
   rhesusPere?: string;
-  
-  // Position du fœtus
-  positionFoetus?: 'NORMAL' | 'TROMPE' | 'AMPOULE_UTERINE';
-  
-  // Diabète
-  diabetePreexistant?: {
-    present?: boolean;
-    jeun?: string;
-    post2h?: string;
-  };
-  diabeteGestationnel?: {
-    present?: boolean;
-    description?: string;
-  };
-  
+
+  // Fraterie
+  nbEnfantsTotal?: number;
+  nbEnfantsDecedes?: number;
+  causesDeces?: string;
+
+  // Mesures
+  poids?: number;
+  taille?: number;
+  imc?: number;
+
+  // Symptômes
+  saignements?: string;
+  fievre?: boolean;
+  febriciteMesure?: number;
+  ecoulementLiquide?: string;
+  depigmentationPeau?: boolean;
+
+  // Examen clinique
+  examenClinique?: { perimetre?: number; hauteurUterine?: number };
+  positionFoetus?: string;
+
+  // Observance médicamenteuse
+  observanceFer?: boolean;
+  observanceAcideFolique?: boolean;
+
+  // Antécédents
+  antecedentMedical?: string[];
+  antecedentObstetrique?: string[];
+  antecedentPsychiatrique?: boolean;
+  traitementsMedicaux?: string[];
+
+  // Pathologies CPDPN
+  hypertensionArterielle?: { systolique?: number; diastolique?: number };
+  drepanocytose?: boolean;
+  diabetePreexistant?: { present?: boolean; jeun?: string; post2h?: string };
+  diabeteGestationnel?: { present?: boolean; description?: string };
+
   // Examens biologiques
-  bandelette?: {
-    present?: boolean;
-    observation?: string;
-  };
-  echographie?: {
-    present?: boolean;
-    description?: string;
-  };
-  dosageBHCG?: {
-    present?: boolean;
-    observation?: string;
-  };
-  doseAgglutinines?: {
-    present?: boolean;
-    observation?: string;
-  };
+  bandelette?: { present?: boolean; observation?: string };
+  echographie?: { present?: boolean; observation?: string };
+  dosageBHCG?: { present?: boolean; observation?: string };
+  doseAgglutinines?: { present?: boolean; observation?: string };
   vih?: boolean;
   hepatite?: boolean;
   glycemie?: boolean;
+
+  // Vaccinations
+  vaccinAntitetanique?: string;
+  vaccinAntipalludique?: string;
+  vaccinCoqueluche?: string;
+
+  // Conclusion
+  notesMedecin?: string;
+  suiviIntensifConseille?: boolean;
 }
 
-export const ANTECEDENTS_MEDICAUX = [
-  'Thrombose',
-  'Diabète',
-  'Hémostat',
-  'Autre'
-];
-
-export const ANTECEDENTS_OBSTETRIQUE = [
-  'Fausse couche',
-  'Avortement',
-  'Accouchement',
-  'Mode d\'accouchement'
-];
-
-export const SYMPTOMES_MERES = [
-  'Nausées',
-  'Vomissements',
-  'Fatigue',
-  'Fièvre',
-  'Maux de tête',
-  'Douleurs abdominales',
-  'Autre'
-];
-
-export const TRAITEMENTS_MEDICAUX = [
-  'Antihydertenseurs',
-  'Antidiabétiques',
-  'Antithrombotiques',
-  'Autres'
-];
-
-export const ZONES_OCCUPEES = [
-  'Zone 1',
-  'Zone 2',
-  'Zone 3',
-  'Autre'
-];
+export const ANTECEDENTS_MEDICAUX = ['HTA', 'Diabète', 'Drépanocytose', 'Paludisme', 'Thrombose', 'Hémostase'];
+export const ANTECEDENTS_OBSTETRICAUX = ['Césarienne', 'Fausse couche', 'Avortement', 'Accouchement prématuré'];
+export const STATUT_VACCIN_LABELS: Record<string, string> = {
+  NON_RECU: 'Non reçu', EN_COURS: 'En cours', RAPPEL_A_FAIRE: 'Rappel à faire', A_JOUR: 'À jour'
+};

@@ -6,11 +6,12 @@ import { VisiteService } from '../../services/visite.service';
 import { AuthService } from '../../services/auth.service';
 import { CreateVisiteRequest, CreateMesureRequest, CODES_MESURE } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-nouvelle-visite',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent],
   templateUrl: './nouvelle-visite.component.html',
   styleUrl: './nouvelle-visite.component.css'
 })
@@ -22,7 +23,7 @@ export class NouvelleVisiteComponent implements OnInit {
 
   visite: CreateVisiteRequest = {
     grossesseId: 0,
-    dateVisite: new Date().toISOString().split('T')[0],
+    patienteId: undefined,
     notes: '',
     mesures: []
   };
@@ -45,11 +46,9 @@ export class NouvelleVisiteComponent implements OnInit {
   ngOnInit(): void {
     this.authService.medecin$.subscribe(m => this.medecin = m);
 
-    // Récupérer grossesseId depuis les query params (?grossesseId=X)
     this.route.queryParams.subscribe(params => {
-      if (params['grossesseId']) {
-        this.visite.grossesseId = Number(params['grossesseId']);
-      }
+      if (params['grossesseId']) this.visite.grossesseId = Number(params['grossesseId']);
+      if (params['patienteId'])  this.visite.patienteId  = params['patienteId'];
     });
   }
 

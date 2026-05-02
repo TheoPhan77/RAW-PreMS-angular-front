@@ -1,28 +1,30 @@
-// Correspond exactement à Visite.java
+// Correspond à Visite.java — les noms JSON sont ceux définis par @JsonProperty côté backend
 export interface Visite {
   id: number;
   grossesseId: number;
-  professionnelId: number;
-  dateVisite: string;              // LocalDate → string en JSON (format: "YYYY-MM-DD")
-  notes?: string;
+  patienteId: string;
+  professionnelId: string;
+  typeConsultationId: number;
+  dateVisite: string;        // @JsonProperty("dateVisite") sur dateHeureDebut
+  statut: string;
+  notes?: string;            // @JsonProperty("notes") sur resumeConsultation
   mesures?: Mesure[];
 }
 
 export interface CreateVisiteRequest {
   grossesseId: number;
-  dateVisite?: string;             // optionnel : @PrePersist met LocalDate.now() si absent
+  patienteId?: string;   // id_personne_concernee BDD V5
   notes?: string;
   mesures?: CreateMesureRequest[];
 }
 
-// Correspond exactement à Mesure.java
-// Note: visite est @JsonIgnore, elle n'arrive pas dans le JSON
+// Correspond à Mesure.java — code/unite viennent des getters @JsonProperty
 export interface Mesure {
   id: number;
-  code: string;                    // ex: "TENSION", "POIDS", "TAILLE", "FREQ_CARDIAQUE"
-  valeurNum?: number;              // ex: 70.5 pour le poids
-  valeurTexte?: string;            // ex: "120/80" pour la tension
-  unite?: string;                  // ex: "kg", "cm", "bpm"
+  code: string;
+  valeurNum?: number;
+  valeurTexte?: string;
+  unite?: string;
   dateMesure: string;
 }
 
@@ -33,10 +35,9 @@ export interface CreateMesureRequest {
   unite?: string;
 }
 
-// Codes de mesure connus dans ton système
 export const CODES_MESURE = {
-  POIDS: 'POIDS',
-  TAILLE: 'TAILLE',
-  TENSION: 'TENSION',
+  POIDS:          'POIDS',
+  TAILLE:         'TAILLE',
+  TENSION:        'TENSION',
   FREQ_CARDIAQUE: 'FREQ_CARDIAQUE'
 } as const;

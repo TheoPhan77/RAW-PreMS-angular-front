@@ -7,11 +7,12 @@ import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
 import { Visite, CreateVisiteRequest } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-visites-historique',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent],
   templateUrl: './visites-historique.component.html',
   styleUrl: './visites-historique.component.css'
 })
@@ -83,7 +84,6 @@ export class VisitesHistoriqueComponent implements OnInit {
 
     const payload: CreateVisiteRequest = {
       grossesseId: this.visiteEnEdition.grossesseId,
-      dateVisite: this.visiteEnEdition.dateVisite,
       notes: this.notesEdition,
       mesures: this.visiteEnEdition.mesures?.map(m => ({
         code: m.code,

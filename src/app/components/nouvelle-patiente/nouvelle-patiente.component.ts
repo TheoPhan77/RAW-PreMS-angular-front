@@ -6,11 +6,12 @@ import { PatientService } from '../../services/patient.service';
 import { AuthService } from '../../services/auth.service';
 import { CreatePatienteRequest } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-nouvelle-patiente',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent],
   templateUrl: './nouvelle-patiente.component.html',
   styleUrl: './nouvelle-patiente.component.css'
 })
@@ -49,9 +50,9 @@ export class NouvellePatienteComponent {
       next: (p) => {
         this.router.navigate(['/patientes', p.id]);
       },
-      error: () => {
+      error: (err) => {
         this.isSaving = false;
-        this.errorMessage = 'Erreur lors de la création. Réessayez.';
+        this.errorMessage = err.error?.message || 'Erreur lors de la création. Réessayez.';
       }
     });
   }

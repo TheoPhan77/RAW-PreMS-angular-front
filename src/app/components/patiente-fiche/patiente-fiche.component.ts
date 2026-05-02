@@ -3,14 +3,16 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PatientService } from '../../services/patient.service';
+import { EmpreinteService } from '../../services/empreinte.service';
 import { AuthService } from '../../services/auth.service';
 import { Patiente, Grossesse, CreateGrossesseRequest } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-patiente-fiche',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent],
   templateUrl: './patiente-fiche.component.html',
   styleUrl: './patiente-fiche.component.css'
 })
@@ -21,6 +23,8 @@ export class PatienteFicheComponent implements OnInit {
   patienteId: string = '';
   isLoading = true;
   errorMessage = '';
+
+  nombreEmpreintes = 0;
 
   // Formulaire nouvelle grossesse
   showFormulaireGrossesse = false;
@@ -35,32 +39,31 @@ export class PatienteFicheComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private patientService: PatientService,
+    private empreinteService: EmpreinteService,
     private authService: AuthService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.authService.medecin$.subscribe(m => this.medecin = m);
-
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) {
-      this.errorMessage = 'ID de patiente manquant.';
-      this.isLoading = false;
-      return;
-    }
-
+    if (!id) { this.errorMessage = 'ID de patiente manquant.'; this.isLoading = false; return; }
     this.patienteId = id;
+
     this.patientService.getPatiente(id).subscribe({
-      next: (data) => {
-        this.patiente = data;
-        this.isLoading = false;
-      },
+      next: (data) => { this.patiente = data; this.isLoading = false; },
       error: (err) => {
         this.isLoading = false;
         if (err.status === 401) this.router.navigate(['/login']);
         else if (err.status === 404) this.errorMessage = 'Patiente introuvable.';
         else this.errorMessage = 'Erreur lors du chargement.';
       }
+    });
+
+    // Chargement silencieux du nombre d'empreintes (pour l'indicateur dans le header)
+    this.empreinteService.getEmpreintesByPatiente(id).subscribe({
+      next: (e) => this.nombreEmpreintes = e.length,
+      error: () => this.nombreEmpreintes = 0
     });
   }
 
@@ -91,14 +94,10 @@ export class PatienteFicheComponent implements OnInit {
     }
   }
 
-  voirVisites(grossesseId: number): void {
-    this.router.navigate(['/visites/grossesse', grossesseId]);
-  }
-
+  voirVisites(grossesseId: number): void { this.router.navigate(['/visites/grossesse', grossesseId]); }
   creerVisite(grossesseId: number): void {
-    this.router.navigate(['/visites/nouvelle'], { queryParams: { grossesseId } });
+    this.router.navigate(['/visites/nouvelle'], { queryParams: { grossesseId, patienteId: this.patienteId } });
   }
-
   ouvrirFormulaire(grossesseId: number): void {
     this.router.navigate(['/patientes', this.patienteId, 'formulaire', grossesseId]);
   }
@@ -107,7 +106,6 @@ export class PatienteFicheComponent implements OnInit {
     if (!this.patiente) return;
     this.savingGrossesse = true;
     this.grossesseError = '';
-
     this.patientService.creerGrossesse(this.patiente.id, this.nouvelleGrossesse).subscribe({
       next: (g) => {
         this.patiente!.grossesses = [...(this.patiente!.grossesses ?? []), g];
@@ -115,25 +113,13 @@ export class PatienteFicheComponent implements OnInit {
         this.savingGrossesse = false;
         this.nouvelleGrossesse = { dateDebut: '', dateAccouchementPrevue: '', niveauRisque: 'BAS' };
       },
-      error: () => {
-        this.savingGrossesse = false;
-        this.grossesseError = 'Erreur lors de la création de la grossesse.';
-      }
+      error: () => { this.savingGrossesse = false; this.grossesseError = 'Erreur lors de la création de la grossesse.'; }
     });
   }
 
-  retourListe(): void {
-    this.router.navigate(['/patientes']);
-  }
-
-  allerArbreFamille(): void {
-    if (this.patiente) {
-      this.router.navigate(['/patientes', this.patiente.id, 'famille']);
-    }
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
+  retourListe(): void { this.router.navigate(['/patientes']); }
+  allerArbreFamille(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'famille']); }
+  allerDossierSante(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'dossier']); }
+  allerEmpreintes(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'empreintes']); }
+  logout(): void { this.authService.logout(); this.router.navigate(['/login']); }
 }

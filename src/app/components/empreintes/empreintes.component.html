@@ -1,0 +1,113 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <div>
+        <button class="back-btn" (click)="retour()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Retour au dossier
+        </button>
+        <h1>Identification biométrique</h1>
+        <p class="subtitle" *ngIf="patiente">{{ patiente.nomComplet }}</p>
+      </div>
+      <button class="btn-primary" (click)="ouvrirFormulaire()" *ngIf="!showForm">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Enrôler un doigt
+      </button>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading"><div class="spinner"></div></div>
+
+    <div class="error-banner" *ngIf="errorMessage && !showForm">{{ errorMessage }}</div>
+
+    <!-- Formulaire d'enrôlement -->
+    <div class="form-card" *ngIf="showForm">
+      <h3>Nouvel enrôlement</h3>
+      <div class="form-row">
+
+        <div class="form-group">
+          <label>Capteur biométrique</label>
+          <select [(ngModel)]="nouvelEnrolement.idCapteur">
+            <option value="" disabled>Sélectionner...</option>
+            <option *ngFor="let c of capteurs" [value]="c.idCapteur">
+              {{ c.libelle }}<span *ngIf="c.localisation"> — {{ c.localisation }}</span>
+            </option>
+          </select>
+          <span class="hint" *ngIf="capteurs.length === 0">
+            Aucun capteur enregistré — ajoutez-en un via la base de données.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Doigt</label>
+          <select [(ngModel)]="nouvelEnrolement.idDoigt">
+            <option [value]="0" disabled>Sélectionner...</option>
+            <optgroup label="Main gauche">
+              <option *ngFor="let d of doigtsPar('GAUCHE')" [value]="d.idDoigt">{{ d.libelle }}</option>
+            </optgroup>
+            <optgroup label="Main droite">
+              <option *ngFor="let d of doigtsPar('DROITE')" [value]="d.idDoigt">{{ d.libelle }}</option>
+            </optgroup>
+          </select>
+        </div>
+
+      </div>
+      <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="form-actions">
+        <button class="btn-secondary" (click)="showForm = false; errorMessage = ''">Annuler</button>
+        <button class="btn-primary" (click)="enroler()" [disabled]="isSaving">
+          <span *ngIf="!isSaving">Confirmer l'enrôlement</span>
+          <span *ngIf="isSaving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Liste des empreintes -->
+    <div *ngIf="!isLoading">
+
+      <div class="empty-state" *ngIf="empreintes.length === 0 && !showForm">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <ellipse cx="22" cy="22" rx="14" ry="18" stroke="#C8B89A" stroke-width="1.5"/>
+          <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="#C8B89A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16 16c2-1 4-1.5 6-1.5" stroke="#C8B89A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16 20c2-0.5 4-0.8 6-0.8" stroke="#C8B89A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M17 24c1.5 0 3-0.3 5-0.3" stroke="#C8B89A" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <p>Cette patiente n'est pas encore identifiée biométriquement.<br>
+          <small style="color:#C8B89A">Enrôler un doigt lui permet de s'authentifier sans identifiants.</small>
+        </p>
+        <button class="btn-primary" (click)="ouvrirFormulaire()">Enrôler un doigt</button>
+      </div>
+
+      <div class="empreintes-grid" *ngIf="empreintes.length > 0">
+        <div class="empreinte-card" *ngFor="let e of empreintes">
+          <div class="empreinte-icon">
+            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+              <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M16 16c2-1 4-1.5 6-1.5M16 20c2-0.5 4-0.8 6-0.8M17 24c1.5 0 3-0.3 5-0.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="empreinte-info">
+            <div class="empreinte-title">{{ getDoigtLabel(e.doigt) }}</div>
+            <div class="empreinte-detail">{{ e.capteur?.libelle || e.id.idCapteur }}</div>
+            <div class="empreinte-date" *ngIf="e.dateEnrolement">
+              Enrôlé le {{ e.dateEnrolement | date:'dd/MM/yyyy' }}
+            </div>
+          </div>
+          <span class="statut-badge" [ngClass]="e.idStatutEnrolement === 1 ? 'statut-actif' : 'statut-inactif'">
+            {{ getStatutLabel(e.idStatutEnrolement) }}
+          </span>
+          <button class="btn-delete" (click)="supprimer(e)" title="Supprimer">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1M3 3.5l.75 7.5a.5.5 0 0 0 .5.5h5.5a.5.5 0 0 0 .5-.5L11 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

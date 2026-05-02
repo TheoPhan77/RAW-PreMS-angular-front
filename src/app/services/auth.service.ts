@@ -71,7 +71,14 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return !!this.getTokenFromLocalStorage();
+    const token = this.getTokenFromLocalStorage();
+    if (!token) return false;
+    try {
+      const decoded: any = jwtDecode(token);
+      return decoded.exp ? decoded.exp * 1000 > Date.now() : true;
+    } catch {
+      return false;
+    }
   }
 
   logout(): void {

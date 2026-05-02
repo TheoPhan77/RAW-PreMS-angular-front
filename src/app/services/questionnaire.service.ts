@@ -3,55 +3,41 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Questionnaire } from '../models/questionnaire.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class QuestionnaireService {
-  private apiUrl = '/api/questionnaires';
+  private apiUrl = 'http://localhost:8080/questionnaires';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  // Créer un nouveau questionnaire
-  creerQuestionnaire(patienteId: string): Observable<Questionnaire> {
-    return this.http.post<Questionnaire>(`${this.apiUrl}/patiente/${patienteId}`, {});
+  // GET /questionnaires/grossesse/{grossesseId}
+  getByGrossesse(grossesseId: number): Observable<Questionnaire> {
+    return this.http.get<Questionnaire>(`${this.apiUrl}/grossesse/${grossesseId}`);
   }
 
-  // Récupérer un questionnaire
-  getQuestionnaire(id: string): Observable<Questionnaire> {
-    return this.http.get<Questionnaire>(`${this.apiUrl}/${id}`);
+  // POST /questionnaires/grossesse/{grossesseId}/patiente/{patienteId}
+  sauvegarder(patienteId: string, grossesseId: number, data: Questionnaire): Observable<Questionnaire> {
+    return this.http.post<Questionnaire>(
+      `${this.apiUrl}/grossesse/${grossesseId}/patiente/${patienteId}`, data
+    );
   }
 
-  // Récupérer tous les questionnaires d'une patiente
-  getQuestionnairesByPatiente(patienteId: string): Observable<Questionnaire[]> {
-    return this.http.get<Questionnaire[]>(`${this.apiUrl}/patiente/${patienteId}`);
+  // PUT /questionnaires/{id}
+  mettreAJour(id: string, data: Questionnaire): Observable<Questionnaire> {
+    return this.http.put<Questionnaire>(`${this.apiUrl}/${id}`, data);
   }
 
-  // Récupérer le questionnaire actif d'une patiente
-  getQuestionnaireActif(patienteId: string): Observable<Questionnaire> {
-    return this.http.get<Questionnaire>(`${this.apiUrl}/patiente/${patienteId}/actif`);
+  // GET /questionnaires/dossier/{patienteId} — dossier de santé de la patiente
+  getDossierPatiente(patienteId: string): Observable<Questionnaire> {
+    return this.http.get<Questionnaire>(`${this.apiUrl}/dossier/${patienteId}`);
   }
 
-  // Sauvegarder/mettre à jour un questionnaire
-  sauvegarderQuestionnaire(questionnaire: Questionnaire): Observable<Questionnaire> {
-    if (questionnaire.id) {
-      return this.http.put<Questionnaire>(`${this.apiUrl}/${questionnaire.id}`, questionnaire);
-    } else {
-      return this.http.post<Questionnaire>(`${this.apiUrl}`, questionnaire);
-    }
+  // POST /questionnaires/dossier/{patienteId} — créer/màj le dossier de santé
+  sauvegarderDossier(patienteId: string, data: Questionnaire): Observable<Questionnaire> {
+    return this.http.post<Questionnaire>(`${this.apiUrl}/dossier/${patienteId}`, data);
   }
 
-  // Valider un questionnaire
-  validerQuestionnaire(id: string): Observable<Questionnaire> {
-    return this.http.patch<Questionnaire>(`${this.apiUrl}/${id}/valider`, {});
-  }
-
-  // Supprimer un questionnaire
-  supprimerQuestionnaire(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
-  }
-
-  // Cloner un questionnaire
-  clonerQuestionnaire(id: string): Observable<Questionnaire> {
-    return this.http.post<Questionnaire>(`${this.apiUrl}/${id}/cloner`, {});
+  // PUT /questionnaires/{id}/valider
+  valider(id: string): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/valider`, {});
   }
 }

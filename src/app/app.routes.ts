@@ -10,19 +10,28 @@ import { FamilleArbreComponent } from './components/famille-arbre/famille-arbre.
 import { GrossessesComponent } from './components/grossesses/grossesses.component';
 import { FormulairePatientComponent } from './components/formulaire-patient/formulaire-patient.component';
 import { KitPresentationComponent } from './components/kit-presentation/kit-presentation.component';
+import { VisitesListComponent } from './components/visites-list/visites-list.component';
+import { DossierSanteComponent } from './components/dossier-sante/dossier-sante.component';
+import { EmpreinteComponent } from './components/empreintes/empreintes.component';
+import { authGuard } from './guards/auth.guard';
+
+const auth = [authGuard];
 
 export const routes: Routes = [
   { path: 'login',                                                    component: LoginComponent },
-  { path: 'dashboard',                                                component: DashboardComponent },
-  { path: 'patientes',                                                component: PatientesListComponent },
-  { path: 'patientes/nouvelle',                                       component: NouvellePatienteComponent },
-  { path: 'patientes/:id',                                            component: PatienteFicheComponent },
-  { path: 'patientes/:patienteId/formulaire/:grossesseId',            component: FormulairePatientComponent },
-  { path: 'patientes/:id/famille',                                    component: FamilleArbreComponent },
-  { path: 'patientes/:id/grossesses',                                 component: GrossessesComponent },
-  { path: 'visites/nouvelle',                                         component: NouvelleVisiteComponent },
-  { path: 'visites/grossesse/:grossesseId',                           component: VisitesHistoriqueComponent },
-  { path: 'kit',                                                      component: KitPresentationComponent },
+  { path: 'dashboard',                                                component: DashboardComponent,          canActivate: auth },
+  { path: 'patientes',                                                component: PatientesListComponent,       canActivate: auth },
+  { path: 'patientes/nouvelle',                                       component: NouvellePatienteComponent,    canActivate: auth },
+  { path: 'patientes/:id',                                            component: PatienteFicheComponent,       canActivate: auth },
+  { path: 'patientes/:patienteId/formulaire/:grossesseId',            component: FormulairePatientComponent,   canActivate: auth },
+  { path: 'patientes/:id/dossier',                                    component: DossierSanteComponent,        canActivate: auth },
+  { path: 'patientes/:id/empreintes',                                 component: EmpreinteComponent,           canActivate: auth },
+  { path: 'patientes/:id/famille',                                    component: FamilleArbreComponent,        canActivate: auth },
+  { path: 'patientes/:id/grossesses',                                 component: GrossessesComponent,          canActivate: auth },
+  { path: 'visites',                                                   component: VisitesListComponent,         canActivate: auth },
+  { path: 'visites/nouvelle',                                         component: NouvelleVisiteComponent,      canActivate: auth },
+  { path: 'visites/grossesse/:grossesseId',                           component: VisitesHistoriqueComponent,   canActivate: auth },
+  { path: 'kit',                                                      component: KitPresentationComponent,     canActivate: auth },
   { path: '',   redirectTo: '/login',                                 pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

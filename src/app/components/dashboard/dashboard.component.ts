@@ -5,11 +5,12 @@ import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
 import { Patiente } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, SidebarComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
@@ -86,5 +87,15 @@ export class DashboardComponent implements OnInit {
 
   nouvellPatiente(): void {
     this.router.navigate(['/patientes/nouvelle']);
+  }
+
+  hasGrossesseActive(patiente: Patiente): boolean {
+    return patiente.grossesses?.some(g => g.statut === 'EN_COURS') ?? false;
+  }
+
+  get todayLabel(): string {
+    return new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
   }
 }
