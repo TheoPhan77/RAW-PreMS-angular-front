@@ -23,6 +23,7 @@ export class VisitesHistoriqueComponent implements OnInit {
   grossesseId = 0;
   patienteId: string | number = 0;
   nomPatiente = '';
+  numeroGrossesse = 0;
   isLoading = true;
   errorMessage = '';
 
@@ -30,6 +31,8 @@ export class VisitesHistoriqueComponent implements OnInit {
   titreEdition = '';
   notesEdition = '';
   dateEdition = '';
+  showExamenEdition = false;
+  examenEdition: Partial<CreateVisiteRequest> = {};
   mesuresEdition = [
     { code: 'POIDS',         label: 'Poids',              unite: 'kg',   type: 'num',   actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
     { code: 'TAILLE',        label: 'Taille',             unite: 'cm',   type: 'num',   actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
@@ -55,7 +58,11 @@ export class VisitesHistoriqueComponent implements OnInit {
 
     if (this.patienteId) {
       this.patientService.getPatiente(String(this.patienteId)).subscribe({
-        next: (p) => this.nomPatiente = p.nomComplet,
+        next: (p) => {
+          this.nomPatiente = p.nomComplet;
+          const idx = (p.grossesses || []).findIndex(g => g.id === this.grossesseId);
+          this.numeroGrossesse = idx >= 0 ? idx + 1 : 0;
+        },
         error: () => {}
       });
     }
@@ -73,7 +80,11 @@ export class VisitesHistoriqueComponent implements OnInit {
           if (pid) {
             this.patienteId = pid;
             this.patientService.getPatiente(pid).subscribe({
-              next: (p) => this.nomPatiente = p.nomComplet,
+              next: (p) => {
+                this.nomPatiente = p.nomComplet;
+                const idx = (p.grossesses || []).findIndex(g => g.id === this.grossesseId);
+                this.numeroGrossesse = idx >= 0 ? idx + 1 : 0;
+              },
               error: () => {}
             });
           }
@@ -100,7 +111,24 @@ export class VisitesHistoriqueComponent implements OnInit {
     this.notesEdition = visite.notes ?? '';
     this.dateEdition = visite.dateVisite ? visite.dateVisite.split('T')[0] : new Date().toISOString().split('T')[0];
     this.editError = '';
-    // Pré-remplir les mesures depuis la visite existante
+    this.showExamenEdition = false;
+    this.examenEdition = {
+      saignements: visite.saignements,
+      fievre: visite.fievre,
+      febriciteMesure: visite.febriciteMesure,
+      ecoulementLiquide: visite.ecoulementLiquide,
+      depigmentationPeau: visite.depigmentationPeau,
+      htaSystolique: visite.htaSystolique,
+      htaDiastolique: visite.htaDiastolique,
+      perimetreBrachial: visite.perimetreBrachial,
+      hauteurUterine: visite.hauteurUterine,
+      positionFoetus: visite.positionFoetus,
+      drepanocytose: visite.drepanocytose,
+      diabetePreexistant: visite.diabetePreexistant,
+      diabetePreexistantGlycemie: visite.diabetePreexistantGlycemie,
+      diabeteGestationnel: visite.diabeteGestationnel,
+      diabeteGestionnelDesc: visite.diabeteGestionnelDesc
+    };
     this.mesuresEdition.forEach(m => {
       const existing = visite.mesures?.find(vm => vm.code === m.code);
       m.actif = !!existing;
@@ -131,7 +159,8 @@ export class VisitesHistoriqueComponent implements OnInit {
           valeurNum: m.type === 'num' ? m.valeurNum : undefined,
           valeurTexte: m.type === 'texte' ? m.valeurTexte : undefined,
           unite: m.unite
-        }))
+        })),
+      ...this.examenEdition
     };
 
     console.log('[Payload envoyé] titre:', this.titreEdition, '| payload.titre:', payload.titre);

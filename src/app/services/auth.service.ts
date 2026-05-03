@@ -8,7 +8,7 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://13.62.3.210/api/auth';
+  private apiUrl = 'http://localhost:8080/auth';
 
   private tokenSubject = new BehaviorSubject<string | null>(this.getTokenFromLocalStorage());
   public token$ = this.tokenSubject.asObservable();
@@ -71,11 +71,13 @@ export class AuthService {
   }
 
   isPrincipal(): boolean {
-    return this.medecinSubject.getValue()?.role === 'PRINCIPAL';
+    const role = this.medecinSubject.getValue()?.role;
+    return role === 'PRINCIPAL' || role === 'MEDECIN_PRINCIPAL';
   }
 
   isVisiteur(): boolean {
-    return this.medecinSubject.getValue()?.role === 'VISITEUR';
+    const role = this.medecinSubject.getValue()?.role;
+    return role === 'VISITEUR' || role === 'MEDECIN_VISITEUR';
   }
 
   isAuthenticated(): boolean {

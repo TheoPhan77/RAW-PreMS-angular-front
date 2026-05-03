@@ -31,7 +31,7 @@ export class FormulairePatientComponent implements OnInit {
   successMessage = '';
 
   // Sections du formulaire (onglets)
-  section: 'clinique' | 'examens' | 'vaccinations' | 'conclusion' = 'clinique';
+  section: 'examens' | 'vaccinations' | 'conclusion' = 'examens';
 
   // Questionnaire
   q: Questionnaire = { patienteId: '', grossesseId: 0 };
@@ -44,6 +44,25 @@ export class FormulairePatientComponent implements OnInit {
   // Sélection des antécédents (checkboxes)
   antMedSelec: Record<string, boolean> = {};
   antObsSelec: Record<string, boolean> = {};
+
+  // Vaccins personnalisés
+  vaccinsAdditionnels: { nom: string; statut: string }[] = [];
+  nouveauVaccin = { nom: '', statut: '' };
+
+  get statutsKeys(): string[] {
+    return Object.keys(this.statuts);
+  }
+
+  ajouterVaccin(): void {
+    const nom = this.nouveauVaccin.nom.trim();
+    if (!nom) return;
+    this.vaccinsAdditionnels = [...this.vaccinsAdditionnels, { nom, statut: this.nouveauVaccin.statut }];
+    this.nouveauVaccin = { nom: '', statut: '' };
+  }
+
+  supprimerVaccin(i: number): void {
+    this.vaccinsAdditionnels = this.vaccinsAdditionnels.filter((_, idx) => idx !== i);
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -86,17 +105,25 @@ export class FormulairePatientComponent implements OnInit {
     this.questionnaireService.getByGrossesse(this.grossesseId).subscribe({
       next: (q) => {
         this.q = q || { patienteId: this.patienteId, grossesseId: this.grossesseId };
-        // Reconstruire les sélections antécédents
+        this.initExamens();
         (q.antecedentMedical || []).forEach(a => this.antMedSelec[a] = true);
         (q.antecedentObstetrique || []).forEach(a => this.antObsSelec[a] = true);
+        try { this.vaccinsAdditionnels = JSON.parse(q.vaccinsAdditionnels || '[]'); } catch { this.vaccinsAdditionnels = []; }
         this.isLoading = false;
       },
       error: () => {
-        // Pas de questionnaire existant → formulaire vide
         this.q = { patienteId: this.patienteId, grossesseId: this.grossesseId };
+        this.initExamens();
         this.isLoading = false;
       }
     });
+  }
+
+  private initExamens(): void {
+    this.q.bandelette      = this.q.bandelette      || {};
+    this.q.echographie     = this.q.echographie     || {};
+    this.q.dosageBHCG      = this.q.dosageBHCG      || {};
+    this.q.doseAgglutinines = this.q.doseAgglutinines || {};
   }
 
   sauvegarder(): void {
@@ -107,6 +134,10 @@ export class FormulairePatientComponent implements OnInit {
     // Reconstruire les listes d'antécédents depuis les checkboxes
     this.q.antecedentMedical    = Object.entries(this.antMedSelec).filter(([,v]) => v).map(([k]) => k);
     this.q.antecedentObstetrique = Object.entries(this.antObsSelec).filter(([,v]) => v).map(([k]) => k);
+    this.q.modifieParId  = this.medecin?.identifiant;
+    this.q.modifieParNom = this.medecin?.nom;
+    this.q.vaccinsAdditionnels = this.vaccinsAdditionnels.length > 0
+      ? JSON.stringify(this.vaccinsAdditionnels) : undefined;
 
     // Calculer IMC si poids + taille disponibles
     if (this.q.poids && this.q.taille) {

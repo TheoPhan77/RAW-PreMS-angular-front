@@ -30,6 +30,8 @@ export class NouvelleVisiteComponent implements OnInit {
     mesures: []
   };
 
+  section: 'infos' | 'clinique' | 'mesures' = 'infos';
+
   // Mesures disponibles avec unités par défaut
   mesuresDisponibles = [
     { code: CODES_MESURE.POIDS, label: 'Poids', unite: 'kg', type: 'num', actif: false, valeurNum: undefined as number | undefined, valeurTexte: '' },
@@ -75,6 +77,8 @@ export class NouvelleVisiteComponent implements OnInit {
     this.isSaving = true;
     this.errorMessage = '';
 
+    this.visite.creeParId  = this.medecin?.identifiant;
+    this.visite.creeParNom = this.medecin?.nom;
     this.visiteService.creerVisite(this.visite).subscribe({
       next: (v) => {
         // Sauvegarder les mesures actives en parallèle

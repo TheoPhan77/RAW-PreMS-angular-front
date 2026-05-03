@@ -98,14 +98,14 @@
         <h2>Groupe sanguin</h2>
         <div class="form-row-2">
           <div class="form-group">
-            <label>Groupe sanguin mère</label>
+            <label>Groupe sanguin</label>
             <select [(ngModel)]="q.groupeSanguinMere">
               <option value="">—</option>
               <option>A</option><option>B</option><option>AB</option><option>O</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Rhésus mère</label>
+            <label>Rhésus</label>
             <select [(ngModel)]="q.rhesusMere">
               <option value="">—</option>
               <option value="POSITIF">Positif (+)</option>
@@ -135,16 +135,40 @@
       <div class="form-card" *ngIf="section === 'antecedents'">
         <h2>Antécédents médicaux</h2>
         <div class="checkbox-grid">
-          <label class="checkbox-item" *ngFor="let a of antecedentsMedicauxRef">
-            <input type="checkbox" [(ngModel)]="antMedSelec[a]"/> {{ a }}
-          </label>
+          <span class="checkbox-item" *ngFor="let a of antecedentsMedicauxTous">
+            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+              <input type="checkbox" [(ngModel)]="antMedSelec[a]"/> {{ a }}
+            </label>
+            <button class="btn-suppr-item" *ngIf="!antecedentsMedicauxRef.includes(a)"
+              (click)="supprimerAntMed(a)" title="Supprimer">✕</button>
+          </span>
+        </div>
+        <div class="ajouter-row">
+          <input type="text" [(ngModel)]="nouvelAntMed" placeholder="Autre antécédent médical..."
+            (keyup.enter)="ajouterAntMed()"/>
+          <button class="btn-ajouter" (click)="ajouterAntMed()" [disabled]="!nouvelAntMed.trim()">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Ajouter
+          </button>
         </div>
 
         <h2>Antécédents obstétricaux</h2>
         <div class="checkbox-grid">
-          <label class="checkbox-item" *ngFor="let a of antecedentsObstetrRef">
-            <input type="checkbox" [(ngModel)]="antObsSelec[a]"/> {{ a }}
-          </label>
+          <span class="checkbox-item" *ngFor="let a of antecedentsObstetrTous">
+            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+              <input type="checkbox" [(ngModel)]="antObsSelec[a]"/> {{ a }}
+            </label>
+            <button class="btn-suppr-item" *ngIf="!antecedentsObstetrRef.includes(a)"
+              (click)="supprimerAntObs(a)" title="Supprimer">✕</button>
+          </span>
+        </div>
+        <div class="ajouter-row">
+          <input type="text" [(ngModel)]="nouvelAntObs" placeholder="Autre antécédent obstétrical..."
+            (keyup.enter)="ajouterAntObs()"/>
+          <button class="btn-ajouter" (click)="ajouterAntObs()" [disabled]="!nouvelAntObs.trim()">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Ajouter
+          </button>
         </div>
 
         <h2>Antécédent psychiatrique</h2>
@@ -157,6 +181,11 @@
             </select>
           </div>
         </div>
+        <div class="form-group" *ngIf="q.antecedentPsychiatrique === true">
+          <label>Précisions</label>
+          <textarea [(ngModel)]="q.antecedentPsychiatriqueDesc" rows="3"
+            placeholder="Nature de l'antécédent, traitement suivi, état actuel..."></textarea>
+        </div>
 
         <h2>Traitements médicaux en cours</h2>
         <div class="form-group">
@@ -166,24 +195,29 @@
             (ngModelChange)="onTraitementsChange($event)"></textarea>
         </div>
 
-        <h2>Observance médicamenteuse</h2>
-        <div class="form-row-2">
-          <div class="form-group checkbox-inline">
-            <input type="checkbox" id="fer" [(ngModel)]="q.observanceFer"/>
-            <label for="fer">Prend le fer</label>
-          </div>
-          <div class="form-group checkbox-inline">
-            <input type="checkbox" id="folique" [(ngModel)]="q.observanceAcideFolique"/>
-            <label for="folique">Prend l'acide folique</label>
-          </div>
+        <h2>Traitements à prendre</h2>
+        <div class="form-group">
+          <textarea rows="4" placeholder="Fer sulfate 200mg, Acide folique 5mg..."
+            [(ngModel)]="q.traitementsAPrendre"></textarea>
         </div>
 
         <h2>Addictions et mode de vie</h2>
         <div class="checkbox-grid">
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.alcool"/> Alcool</label>
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.drogues"/> Drogues</label>
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.mutilations"/> Mutilations génitales</label>
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.maltraitance"/> Maltraitance</label>
+          <span class="checkbox-item" *ngFor="let a of addictionsTous">
+            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+              <input type="checkbox" [(ngModel)]="addictionsSelec[a]"/> {{ a }}
+            </label>
+            <button class="btn-suppr-item" *ngIf="!['Alcool','Drogues','Mutilations génitales','Maltraitance'].includes(a)"
+              (click)="supprimerAddiction(a)" title="Supprimer">✕</button>
+          </span>
+        </div>
+        <div class="ajouter-row">
+          <input type="text" [(ngModel)]="nouvelleAddiction" placeholder="Autre addiction ou comportement à risque..."
+            (keyup.enter)="ajouterAddiction()"/>
+          <button class="btn-ajouter" (click)="ajouterAddiction()" [disabled]="!nouvelleAddiction.trim()">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Ajouter
+          </button>
         </div>
 
         <div class="form-footer">

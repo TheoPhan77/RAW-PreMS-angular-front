@@ -5,7 +5,7 @@ import { Capteur, Doigt, EnrolementEmpreinte, CreateEnrolementRequest } from '..
 
 @Injectable({ providedIn: 'root' })
 export class EmpreinteService {
-  private api = 'http://13.62.3.210/api/empreintes';
+  private api = 'http://localhost:8080/empreintes';
 
   constructor(private http: HttpClient) {}
 

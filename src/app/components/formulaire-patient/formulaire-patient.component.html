@@ -13,7 +13,7 @@
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Retour au dossier
           </button>
-          <h1>Suivi de grossesse</h1>
+          <h1>Dossier de grossesse</h1>
           <p class="subtitle" *ngIf="patiente">
             {{ patiente.nomComplet }} — Grossesse {{ getAgeGrossesse() }}
             <span class="badge" [ngClass]="q.statut === 'VALIDE' ? 'badge-valide' : 'badge-brouillon'">
@@ -34,194 +34,83 @@
       </div>
 
       <div class="success-banner" *ngIf="successMessage">{{ successMessage }}</div>
-
-      <!-- Navigation sections (3-6 uniquement — les sections 1-2 sont dans le Dossier de santé) -->
-      <div class="sections-nav">
-        <button [class.active]="section === 'clinique'"      (click)="section = 'clinique'">1. Examen clinique</button>
-        <button [class.active]="section === 'examens'"       (click)="section = 'examens'">2. Examens biologiques</button>
-        <button [class.active]="section === 'vaccinations'"  (click)="section = 'vaccinations'">3. Vaccinations</button>
-        <button [class.active]="section === 'conclusion'"    (click)="section = 'conclusion'">4. Conclusion</button>
+      <div class="modifie-par-banner" *ngIf="q.modifieParNom && !successMessage">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Dernière modification par {{ q.modifieParNom }}
       </div>
 
-      <!-- ===================== SECTION : Examen clinique ===================== -->
-      <div class="form-card" *ngIf="section === 'clinique'">
-        <h2>Symptômes et signes</h2>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Saignements</label>
-            <select [(ngModel)]="q.saignements">
-              <option value="">—</option>
-              <option value="AUCUN">Aucun</option>
-              <option value="DEBUT_GROSSESSE">En début de grossesse</option>
-              <option value="ACTUELLEMENT">Actuellement</option>
-              <option value="LES_DEUX">Début + actuellement</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Fièvre</label>
-            <select [(ngModel)]="q.fievre">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Température (°C)</label>
-            <input type="number" [(ngModel)]="q.febriciteMesure" step="0.1" [disabled]="!q.fievre"/>
-          </div>
-        </div>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Écoulement liquidien</label>
-            <select [(ngModel)]="q.ecoulementLiquide">
-              <option value="">—</option>
-              <option value="AUCUN">Aucun</option>
-              <option value="SUSPECT">Suspect</option>
-              <option value="CONFIRME">Confirmé</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Dépigmentation de la peau</label>
-            <select [(ngModel)]="q.depigmentationPeau">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
-          </div>
-        </div>
-
-        <h2>Pression artérielle (HTA)</h2>
-        <p class="hint">HTA si systolique > 140 mmHg ou diastolique > 90 mmHg (avant 20 SA)</p>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>Systolique (mmHg)</label>
-            <input type="number" [(ngModel)]="q.hypertensionArterielle!.systolique"
-              (ngModelChange)="q.hypertensionArterielle = q.hypertensionArterielle || {}"/>
-          </div>
-          <div class="form-group">
-            <label>Diastolique (mmHg)</label>
-            <input type="number" [(ngModel)]="q.hypertensionArterielle!.diastolique"/>
-          </div>
-        </div>
-
-        <h2>Examen clinique</h2>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Périmètre brachial (cm)</label>
-            <input type="number" [(ngModel)]="q.examenClinique!.perimetre"
-              (ngModelChange)="q.examenClinique = q.examenClinique || {}"/>
-          </div>
-          <div class="form-group">
-            <label>Hauteur utérine (cm)</label>
-            <input type="number" [(ngModel)]="q.examenClinique!.hauteurUterine"/>
-          </div>
-          <div class="form-group">
-            <label>Position du fœtus</label>
-            <select [(ngModel)]="q.positionFoetus">
-              <option value="">—</option>
-              <option value="CEPHALIQUE">Céphalique</option>
-              <option value="SIEGEANT">Siégeant</option>
-              <option value="TRANSVERSE">Transverse</option>
-              <option value="EXTRA_UTERINE">Suspicion extra-utérine</option>
-            </select>
-          </div>
-        </div>
-
-        <h2>Pathologies</h2>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Drépanocytose</label>
-            <select [(ngModel)]="q.drepanocytose">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
-          </div>
-        </div>
-
-        <h2>Diabète</h2>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>Diabète préexistant</label>
-            <select [(ngModel)]="q.diabetePreexistant!.present"
-              (ngModelChange)="q.diabetePreexistant = q.diabetePreexistant || {}">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
-          </div>
-          <div class="form-group" *ngIf="q.diabetePreexistant?.present">
-            <label>Glycémie à jeun (g/L)</label>
-            <input type="text" [(ngModel)]="q.diabetePreexistant!.jeun"/>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>Diabète gestationnel</label>
-            <select [(ngModel)]="q.diabeteGestationnel!.present"
-              (ngModelChange)="q.diabeteGestationnel = q.diabeteGestationnel || {}">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
-          </div>
-          <div class="form-group" *ngIf="q.diabeteGestationnel?.present">
-            <label>Description</label>
-            <input type="text" [(ngModel)]="q.diabeteGestationnel!.description"/>
-          </div>
-        </div>
+      <div class="sections-nav">
+        <button [class.active]="section === 'examens'"       (click)="section = 'examens'">1. Examens biologiques</button>
+        <button [class.active]="section === 'vaccinations'"  (click)="section = 'vaccinations'">2. Vaccinations</button>
+        <button [class.active]="section === 'conclusion'"    (click)="section = 'conclusion'">3. Conclusion</button>
       </div>
 
       <!-- ===================== SECTION : Examens biologiques ===================== -->
       <div class="form-card" *ngIf="section === 'examens'">
         <h2>Examens biologiques</h2>
 
-        <div class="examen-row">
-          <label class="examen-label">Bandelette urinaire</label>
-          <select class="examen-select" [(ngModel)]="q.bandelette!.present"
-            (ngModelChange)="q.bandelette = q.bandelette || {}">
-            <option [ngValue]="null">—</option>
-            <option [ngValue]="true">Réalisé</option>
-            <option [ngValue]="false">Non réalisé</option>
-          </select>
-          <input class="examen-obs" type="text" *ngIf="q.bandelette?.present"
-            [(ngModel)]="q.bandelette!.observation" placeholder="Résultats / observations"/>
+        <div class="examen-bloc">
+          <div class="examen-header">
+            <span class="examen-label">Bandelette urinaire</span>
+            <select class="examen-select" [(ngModel)]="q.bandelette!.present">
+              <option [ngValue]="null">—</option>
+              <option [ngValue]="true">Réalisé</option>
+              <option [ngValue]="false">Non réalisé</option>
+            </select>
+          </div>
+          <div class="examen-resultats" *ngIf="q.bandelette?.present === true">
+            <label>Résultats</label>
+            <textarea [(ngModel)]="q.bandelette!.observation" rows="2"
+              placeholder="Ex : protéines +, glucose négatif, pH 6..."></textarea>
+          </div>
         </div>
 
-        <div class="examen-row">
-          <label class="examen-label">Échographie</label>
-          <select class="examen-select" [(ngModel)]="q.echographie!.present"
-            (ngModelChange)="q.echographie = q.echographie || {}">
-            <option [ngValue]="null">—</option>
-            <option [ngValue]="true">Réalisée</option>
-            <option [ngValue]="false">Non réalisée</option>
-          </select>
-          <input class="examen-obs" type="text" *ngIf="q.echographie?.present"
-            [(ngModel)]="q.echographie!.observation" placeholder="Résultats..."/>
+        <div class="examen-bloc">
+          <div class="examen-header">
+            <span class="examen-label">Échographie</span>
+            <select class="examen-select" [(ngModel)]="q.echographie!.present">
+              <option [ngValue]="null">—</option>
+              <option [ngValue]="true">Réalisée</option>
+              <option [ngValue]="false">Non réalisée</option>
+            </select>
+          </div>
+          <div class="examen-resultats" *ngIf="q.echographie?.present === true">
+            <label>Résultats</label>
+            <textarea [(ngModel)]="q.echographie!.observation" rows="2"
+              placeholder="Ex : fœtus en bonne position, placenta antérieur..."></textarea>
+          </div>
         </div>
 
-        <div class="examen-row">
-          <label class="examen-label">Dosage sanguin β-HCG</label>
-          <select class="examen-select" [(ngModel)]="q.dosageBHCG!.present"
-            (ngModelChange)="q.dosageBHCG = q.dosageBHCG || {}">
-            <option [ngValue]="null">—</option>
-            <option [ngValue]="true">Réalisé</option>
-            <option [ngValue]="false">Non réalisé</option>
-          </select>
-          <input class="examen-obs" type="text" *ngIf="q.dosageBHCG?.present"
-            [(ngModel)]="q.dosageBHCG!.observation" placeholder="Stagnation → suspicion GEU"/>
+        <div class="examen-bloc">
+          <div class="examen-header">
+            <span class="examen-label">Dosage sanguin β-HCG</span>
+            <select class="examen-select" [(ngModel)]="q.dosageBHCG!.present">
+              <option [ngValue]="null">—</option>
+              <option [ngValue]="true">Réalisé</option>
+              <option [ngValue]="false">Non réalisé</option>
+            </select>
+          </div>
+          <div class="examen-resultats" *ngIf="q.dosageBHCG?.present === true">
+            <label>Résultats</label>
+            <textarea [(ngModel)]="q.dosageBHCG!.observation" rows="2"
+              placeholder="Ex : taux stable, stagnation → suspicion GEU..."></textarea>
+          </div>
         </div>
 
-        <div class="examen-row">
-          <label class="examen-label">Dose agglutinines</label>
-          <select class="examen-select" [(ngModel)]="q.doseAgglutinines!.present"
-            (ngModelChange)="q.doseAgglutinines = q.doseAgglutinines || {}">
-            <option [ngValue]="null">—</option>
-            <option [ngValue]="true">Réalisé</option>
-            <option [ngValue]="false">Non réalisé</option>
-          </select>
-          <input class="examen-obs" type="text" *ngIf="q.doseAgglutinines?.present"
-            [(ngModel)]="q.doseAgglutinines!.observation" placeholder="Incompatibilité mère/enfant"/>
+        <div class="examen-bloc">
+          <div class="examen-header">
+            <span class="examen-label">Dose agglutinines</span>
+            <select class="examen-select" [(ngModel)]="q.doseAgglutinines!.present">
+              <option [ngValue]="null">—</option>
+              <option [ngValue]="true">Réalisé</option>
+              <option [ngValue]="false">Non réalisé</option>
+            </select>
+          </div>
+          <div class="examen-resultats" *ngIf="q.doseAgglutinines?.present === true">
+            <label>Résultats</label>
+            <textarea [(ngModel)]="q.doseAgglutinines!.observation" rows="2"
+              placeholder="Ex : incompatibilité mère/enfant, titre 1/8..."></textarea>
+          </div>
         </div>
 
         <h2>Sérologies</h2>
@@ -261,8 +150,34 @@
                 <input type="radio" name="vcq" [value]="s.key" [(ngModel)]="q.vaccinCoqueluche"/>
               </td>
             </tr>
+            <!-- Vaccins personnalisés -->
+            <tr *ngFor="let v of vaccinsAdditionnels; let i = index" class="vaccin-custom-row">
+              <td class="vaccin-custom-nom">
+                {{ v.nom }}
+                <button class="btn-suppr-vaccin" (click)="supprimerVaccin(i)" title="Supprimer">✕</button>
+              </td>
+              <td *ngFor="let s of statuts | keyvalue">
+                <input type="radio" [name]="'vcu-' + i" [value]="s.key" [(ngModel)]="v.statut"/>
+              </td>
+            </tr>
+            <!-- Ligne d'ajout -->
+            <tr class="vaccin-ajout-row">
+              <td>
+                <input class="vaccin-ajout-input" type="text" [(ngModel)]="nouveauVaccin.nom"
+                  placeholder="Nom du vaccin..." (keyup.enter)="ajouterVaccin()"/>
+              </td>
+              <td *ngFor="let s of statuts | keyvalue">
+                <input type="radio" name="vcu-new" [value]="s.key" [(ngModel)]="nouveauVaccin.statut"/>
+              </td>
+            </tr>
           </tbody>
         </table>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button class="btn-secondary" style="font-size:13px;padding:7px 14px;" (click)="ajouterVaccin()" [disabled]="!nouveauVaccin.nom.trim()">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Ajouter ce vaccin
+          </button>
+        </div>
       </div>
 
       <!-- ===================== SECTION : Conclusion ===================== -->
@@ -281,6 +196,11 @@
             <option [ngValue]="true">Oui — orientation nécessaire</option>
             <option [ngValue]="false">Non — suivi standard</option>
           </select>
+        </div>
+        <div class="form-group" *ngIf="q.suiviIntensifConseille === true">
+          <label>Précisions / orientation</label>
+          <textarea [(ngModel)]="q.suiviIntensifPrecisions" rows="3"
+            placeholder="Ex : orienter vers un gynécologue, hospitalisation préventive, suivi hebdomadaire..."></textarea>
         </div>
         <div class="alert-risque" *ngIf="q.suiviIntensifConseille">
           Grossesse à risque identifiée. Un suivi spécialisé est conseillé.

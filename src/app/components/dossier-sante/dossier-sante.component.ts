@@ -5,8 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { PatientService } from '../../services/patient.service';
 import { QuestionnaireService } from '../../services/questionnaire.service';
 import { Patiente } from '../../models/patient.model';
-import { Questionnaire, ANTECEDENTS_MEDICAUX, ANTECEDENTS_OBSTETRICAUX, STATUT_VACCIN_LABELS } from '../../models/questionnaire.model';
+import { Questionnaire, ANTECEDENTS_MEDICAUX, ANTECEDENTS_OBSTETRICAUX } from '../../models/questionnaire.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+
+const ADDICTIONS_PREDEFINIES = ['Alcool', 'Drogues', 'Mutilations génitales', 'Maltraitance'];
 
 @Component({
   selector: 'app-dossier-sante',
@@ -29,9 +31,62 @@ export class DossierSanteComponent implements OnInit {
   q: Questionnaire = { patienteId: '', grossesseId: 0 };
   antMedSelec: Record<string, boolean> = {};
   antObsSelec: Record<string, boolean> = {};
+  addictionsSelec: Record<string, boolean> = {};
 
   antecedentsMedicauxRef = ANTECEDENTS_MEDICAUX;
   antecedentsObstetrRef  = ANTECEDENTS_OBSTETRICAUX;
+
+  nouvelAntMed = '';
+  nouvelAntObs = '';
+  nouvelleAddiction = '';
+
+  get antecedentsMedicauxTous(): string[] {
+    const custom = Object.keys(this.antMedSelec).filter(k => !this.antecedentsMedicauxRef.includes(k));
+    return [...this.antecedentsMedicauxRef, ...custom];
+  }
+
+  get antecedentsObstetrTous(): string[] {
+    const custom = Object.keys(this.antObsSelec).filter(k => !this.antecedentsObstetrRef.includes(k));
+    return [...this.antecedentsObstetrRef, ...custom];
+  }
+
+  get addictionsTous(): string[] {
+    const custom = Object.keys(this.addictionsSelec).filter(k => !ADDICTIONS_PREDEFINIES.includes(k));
+    return [...ADDICTIONS_PREDEFINIES, ...custom];
+  }
+
+  ajouterAntMed(): void {
+    const val = this.nouvelAntMed.trim();
+    if (!val) return;
+    this.antMedSelec[val] = true;
+    this.nouvelAntMed = '';
+  }
+
+  supprimerAntMed(k: string): void {
+    delete this.antMedSelec[k];
+  }
+
+  ajouterAntObs(): void {
+    const val = this.nouvelAntObs.trim();
+    if (!val) return;
+    this.antObsSelec[val] = true;
+    this.nouvelAntObs = '';
+  }
+
+  supprimerAntObs(k: string): void {
+    delete this.antObsSelec[k];
+  }
+
+  ajouterAddiction(): void {
+    const val = this.nouvelleAddiction.trim();
+    if (!val) return;
+    this.addictionsSelec[val] = true;
+    this.nouvelleAddiction = '';
+  }
+
+  supprimerAddiction(k: string): void {
+    delete this.addictionsSelec[k];
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -56,13 +111,31 @@ export class DossierSanteComponent implements OnInit {
               this.q = q;
               (q.antecedentMedical || []).forEach(a => this.antMedSelec[a] = true);
               (q.antecedentObstetrique || []).forEach(a => this.antObsSelec[a] = true);
+              // Initialiser addictions depuis les booleans existants
+              this.addictionsSelec = {
+                'Alcool': q.alcool || false,
+                'Drogues': q.drogues || false,
+                'Mutilations génitales': q.mutilations || false,
+                'Maltraitance': q.maltraitance || false,
+              };
+              // Ajouter les items personnalisés
+              (q.addictionsAutres || '').split('\n').filter(Boolean)
+                .forEach(a => this.addictionsSelec[a] = true);
             } else {
               this.q = { patienteId: this.patienteId, grossesseId: 0 };
+              this.addictionsSelec = {
+                'Alcool': false, 'Drogues': false,
+                'Mutilations génitales': false, 'Maltraitance': false
+              };
             }
             this.isLoading = false;
           },
           error: () => {
             this.q = { patienteId: this.patienteId, grossesseId: 0 };
+            this.addictionsSelec = {
+              'Alcool': false, 'Drogues': false,
+              'Mutilations génitales': false, 'Maltraitance': false
+            };
             this.isLoading = false;
           }
         });
@@ -80,8 +153,17 @@ export class DossierSanteComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.q.antecedentMedical    = Object.entries(this.antMedSelec).filter(([,v]) => v).map(([k]) => k);
+    this.q.antecedentMedical     = Object.entries(this.antMedSelec).filter(([,v]) => v).map(([k]) => k);
     this.q.antecedentObstetrique = Object.entries(this.antObsSelec).filter(([,v]) => v).map(([k]) => k);
+
+    // Mapper les addictions vers les booleans + champ custom
+    this.q.alcool      = this.addictionsSelec['Alcool'] || false;
+    this.q.drogues     = this.addictionsSelec['Drogues'] || false;
+    this.q.mutilations = this.addictionsSelec['Mutilations génitales'] || false;
+    this.q.maltraitance = this.addictionsSelec['Maltraitance'] || false;
+    const customAddictions = Object.keys(this.addictionsSelec)
+      .filter(k => !ADDICTIONS_PREDEFINIES.includes(k) && this.addictionsSelec[k]);
+    this.q.addictionsAutres = customAddictions.join('\n') || undefined;
 
     const save$ = this.q.id
       ? this.questionnaireService.mettreAJour(this.q.id, this.q)

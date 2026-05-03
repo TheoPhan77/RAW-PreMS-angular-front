@@ -7,7 +7,7 @@ import { Visite, CreateVisiteRequest, CreateMesureRequest } from '../models/visi
   providedIn: 'root'
 })
 export class VisiteService {
-  private apiUrl = 'http://13.62.3.210/api/visites';
+  private apiUrl = 'http://localhost:8080/visites';
 
   constructor(private http: HttpClient) {}
 

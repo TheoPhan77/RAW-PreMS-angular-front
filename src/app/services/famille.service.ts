@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class FamilleService {
 
-  private apiUrl = 'http://13.62.3.210/api/patientes';
+  private apiUrl = 'http://localhost:8080/patientes';
 
   constructor(private http: HttpClient) {}
 
