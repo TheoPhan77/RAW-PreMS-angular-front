@@ -94,12 +94,12 @@ export class FamilleArbreComponent implements OnInit {
   }
 
   ajouterMembre(): void {
-    if (!this.nouveauMembre.prenom || !this.nouveauMembre.lienParente) return;
+    if (!this.nouveauMembre.nom || !this.nouveauMembre.lienParente) return;
     
     this.loading = true;
     this.familleService.ajouterMembre(this.patienteId, {
-      prenom: this.nouveauMembre.prenom!,
-      nom: this.nouveauMembre.nom ?? '',
+      prenom: this.nouveauMembre.prenom ?? '',
+      nom: this.nouveauMembre.nom!,
       lienParente: this.nouveauMembre.lienParente!,
       cote: this.nouveauMembre.cote!,
       dateNaissance: this.nouveauMembre.dateNaissance,
