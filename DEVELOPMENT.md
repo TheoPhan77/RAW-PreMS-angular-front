@@ -63,7 +63,7 @@ export class AuthService {
   constructor(private http: HttpClient) { }
 
   login(email: string, password: string): Observable<TokenResponse> {
-    // Appel HTTP POST vers http://13.62.3.210/api/auth/login
+    // Appel HTTP POST vers /api/auth/login
     return this.http.post<TokenResponse>(`${this.apiUrl}/login`, {
       email, password
     });
