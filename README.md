@@ -54,7 +54,7 @@ src/
 
 ## 📡 API Backend (Microservices)
 
-L'application communique avec les services Java via une **API Gateway** sur `http://localhost:8080`
+L'application communique avec les services Java via une **API Gateway** sur `http://13.62.3.210/api`
 
 **Services disponibles:**
 - `/auth` - Authentification

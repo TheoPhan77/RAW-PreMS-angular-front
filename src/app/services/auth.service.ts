@@ -8,7 +8,7 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:8080/auth';
+  private apiUrl = 'http://13.62.3.210/api/auth';
 
   private tokenSubject = new BehaviorSubject<string | null>(this.getTokenFromLocalStorage());
   public token$ = this.tokenSubject.asObservable();
