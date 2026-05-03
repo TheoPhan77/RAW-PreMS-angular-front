@@ -8,7 +8,7 @@ import { Patiente, CreatePatienteRequest, Grossesse, CreateGrossesseRequest } fr
 })
 export class PatientService {
   // CORRECTION : /patientes et non /patients
-  private apiUrl = 'http://13.62.3.210/api/patientes';
+  private apiUrl = '/api/patientes';
 
   constructor(private http: HttpClient) {}
 

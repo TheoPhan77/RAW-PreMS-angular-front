@@ -29,7 +29,7 @@ export class GrossessesComponent implements OnInit {
   isSaving = false;
   saveError = '';
 
-  private apiUrl = 'http://13.62.3.210/api/patientes';
+  private apiUrl = '/api/patientes';
 
   constructor(
     private route: ActivatedRoute,

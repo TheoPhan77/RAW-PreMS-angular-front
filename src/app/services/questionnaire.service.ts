@@ -5,7 +5,7 @@ import { Questionnaire } from '../models/questionnaire.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuestionnaireService {
-  private apiUrl = 'http://13.62.3.210/api/questionnaires';
+  private apiUrl = '/api/questionnaires';
 
   constructor(private http: HttpClient) {}
 
