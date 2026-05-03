@@ -8,7 +8,12 @@
     <!-- Top bar -->
     <div class="topbar">
       <div>
-        <h1 class="page-title">Tableau de bord</h1>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+          <h1 class="page-title">{{ salutation }}</h1>
+          <span class="role-chip" [class.chip-visiteur]="isVisiteur" [class.chip-principal]="isPrincipal">
+            {{ isVisiteur ? 'Médecin visiteur' : 'Médecin principal' }}
+          </span>
+        </div>
         <p class="page-subtitle">{{ todayLabel }}</p>
       </div>
       <button class="btn-primary" (click)="nouvellPatiente()">
@@ -66,8 +71,8 @@
             </svg>
           </div>
           <div class="metric-body">
-            <span class="metric-value">—</span>
-            <span class="metric-label">Visites ce mois</span>
+            <span class="metric-value">{{ visitesDerniers30Jours }}</span>
+            <span class="metric-label">Visites (30 derniers jours)</span>
           </div>
         </a>
       </div>
@@ -174,8 +179,8 @@
             </div>
           </section>
 
-          <!-- Info app -->
-          <div class="info-card">
+          <!-- Info app — variant selon rôle -->
+          <div class="info-card" *ngIf="isPrincipal">
             <div class="info-icon">
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/>
@@ -186,6 +191,20 @@
               <p class="info-title">Kit de suivi périnatal</p>
               <p class="info-text">Accédez aux ressources et tutoriels pour accompagner vos patientes.</p>
               <a routerLink="/kit" class="info-link">Découvrir le kit →</a>
+            </div>
+          </div>
+
+          <div class="info-card info-card-terrain" *ngIf="isVisiteur">
+            <div class="info-icon">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2C6.5 2 4 5 4 8c0 5 6 10 6 10s6-5 6-10c0-3-2.5-6-6-6z" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <p class="info-title">Mode terrain actif</p>
+              <p class="info-text">Vos questionnaires remplis seront soumis à la validation du médecin principal.</p>
+              <a routerLink="/patientes" class="info-link">Voir mes patientes →</a>
             </div>
           </div>
 

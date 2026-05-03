@@ -9,7 +9,7 @@
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Retour
         </button>
-        <h1>Historique des visites</h1>
+        <h1>Historique des visites{{ nomPatiente ? ' de ' + nomPatiente : '' }}</h1>
         <p class="subtitle">Grossesse #{{ grossesseId }}</p>
       </div>
       <button class="btn-primary" (click)="nouvelleVisite()">
@@ -44,8 +44,12 @@
               <span class="mois">{{ v.dateVisite | date:'MMM' }}</span>
             </div>
             <div class="visite-title-area">
-              <span class="visite-title">Visite #{{ v.id }}</span>
-              <span class="visite-sub">{{ v.dateVisite | date:'EEEE d MMMM yyyy' }}</span>
+              <span class="visite-title">{{ v.titre || 'Visite #' + v.id }}</span>
+              <span class="visite-sub">Visite du {{ v.dateVisite | date:'d MMMM yyyy' }}</span>
+              <span class="visite-timestamps">
+                <span>Saisie le {{ (v.creeLe || v.dateVisite) | date:'dd/MM/yyyy à HH:mm' }}</span>
+                <span *ngIf="v.modifieLe && v.modifieLe !== v.creeLe"> · Modifiée le {{ v.modifieLe | date:'dd/MM/yyyy à HH:mm' }}</span>
+              </span>
             </div>
             <button class="btn-edit" (click)="commencerEdition(v)" *ngIf="visiteEnEdition?.id !== v.id">
               <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -71,9 +75,45 @@
           </div>
 
           <div class="edition-zone" *ngIf="visiteEnEdition?.id === v.id">
-            <label>Notes cliniques</label>
-            <textarea [(ngModel)]="notesEdition" name="notesEdition" rows="4"
-              placeholder="Observations, remarques, prescriptions..."></textarea>
+
+            <div class="form-group">
+              <label>Titre <span style="font-weight:400;text-transform:none;font-size:11px;color:#BBA880">— optionnel</span></label>
+              <input type="text" [(ngModel)]="titreEdition" name="titreEdition"
+                placeholder="ex : Consultation T2, Urgence TA élevée..." />
+            </div>
+
+            <div class="form-group">
+              <label>Date de la visite</label>
+              <input type="date" [(ngModel)]="dateEdition" name="dateEdition" />
+            </div>
+
+            <div class="form-group">
+              <label>Notes cliniques</label>
+              <textarea [(ngModel)]="notesEdition" name="notesEdition" rows="4"
+                placeholder="Observations, remarques, prescriptions..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Mesures</label>
+              <div class="mesures-edit-grid">
+                <div class="mesure-edit-card" *ngFor="let m of mesuresEdition"
+                     [class.actif]="m.actif" (click)="m.actif = !m.actif">
+                  <div class="mesure-edit-header">
+                    <input type="checkbox" [(ngModel)]="m.actif" [name]="'chk-' + m.code"
+                           (click)="$event.stopPropagation()" />
+                    <span>{{ m.label }}</span>
+                    <span class="mesure-unite">{{ m.unite }}</span>
+                  </div>
+                  <input *ngIf="m.actif && m.type === 'num'"
+                         type="number" [(ngModel)]="m.valeurNum" [name]="'val-' + m.code"
+                         placeholder="Valeur" (click)="$event.stopPropagation()" />
+                  <input *ngIf="m.actif && m.type === 'texte'"
+                         type="text" [(ngModel)]="m.valeurTexte" [name]="'val-' + m.code"
+                         placeholder="ex: 120/80" (click)="$event.stopPropagation()" />
+                </div>
+              </div>
+            </div>
+
             <div class="error-banner" *ngIf="editError">{{ editError }}</div>
             <div class="edition-actions">
               <button class="btn-secondary" (click)="annulerEdition()" [disabled]="isSaving">Annuler</button>

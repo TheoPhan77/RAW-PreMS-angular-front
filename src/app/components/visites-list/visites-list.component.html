@@ -48,14 +48,14 @@
           <span>Notes</span>
           <span></span>
         </div>
-        <div class="table-row" *ngFor="let v of visitesFiltrees" (click)="voirPatiente(v.patienteId)">
+        <div class="table-row" *ngFor="let v of visitesFiltrees" (click)="voirVisites(v)">
           <div class="col-date">
-            <span class="date-jour">{{ formatDate(v.dateVisite) }}</span>
-            <span class="date-heure">{{ formatHeure(v.dateVisite) }}</span>
+            <span class="date-jour">{{ formatDate(v.creeLe || v.dateVisite) }}</span>
+            <span class="date-heure">{{ formatHeure(v.creeLe || v.dateVisite) }}</span>
           </div>
           <div class="col-patiente">
-            <div class="avatar-sm">{{ v.patienteId?.charAt(0)?.toUpperCase() }}</div>
-            <span>{{ v.patienteId }}</span>
+            <div class="avatar-sm">{{ initialePatiente(v.patienteId) }}</div>
+            <span>{{ nomPatiente(v.patienteId) }}</span>
           </div>
           <div class="col-statut">
             <span class="badge-statut" [ngClass]="getStatutClass(v.statut)">{{ v.statut }}</span>

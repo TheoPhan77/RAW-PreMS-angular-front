@@ -121,8 +121,19 @@ export class FormulairePatientComponent implements OnInit {
     save$.subscribe({
       next: (saved) => {
         this.q = saved;
-        this.successMessage = 'Formulaire sauvegardé avec succès.';
+        this.successMessage = 'Formulaire sauvegardé.';
         this.isSaving = false;
+
+        if (saved.niveauRisqueCalcule) {
+          this.patientService.mettreAJourRisqueGrossesse(this.patienteId, this.grossesseId, saved.niveauRisqueCalcule)
+            .subscribe({
+              next: (g) => {
+                if (this.grossesse) this.grossesse.niveauRisque = g.niveauRisque;
+                this.successMessage = `Formulaire sauvegardé. Risque mis à jour : ${saved.niveauRisqueCalcule}`;
+              },
+              error: () => { /* risque non bloquant */ }
+            });
+        }
       },
       error: (err) => {
         this.errorMessage = err.error?.message || 'Erreur lors de la sauvegarde.';
@@ -144,6 +155,8 @@ export class FormulairePatientComponent implements OnInit {
     const s = Math.floor((Date.now() - new Date(this.grossesse.dateDebut).getTime()) / (7 * 24 * 60 * 60 * 1000));
     return `${s} SA`;
   }
+
+  get isPrincipal(): boolean { return this.authService.isPrincipal(); }
 
   retour(): void { this.router.navigate(['/patientes', this.patienteId]); }
 

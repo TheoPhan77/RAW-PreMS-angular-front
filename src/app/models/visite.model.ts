@@ -5,16 +5,21 @@ export interface Visite {
   patienteId: string;
   professionnelId: string;
   typeConsultationId: number;
-  dateVisite: string;        // @JsonProperty("dateVisite") sur dateHeureDebut
+  dateVisite: string;
   statut: string;
-  notes?: string;            // @JsonProperty("notes") sur resumeConsultation
+  titre?: string;
+  notes?: string;
+  creeLe?: string;
+  modifieLe?: string;
   mesures?: Mesure[];
 }
 
 export interface CreateVisiteRequest {
   grossesseId: number;
-  patienteId?: string;   // id_personne_concernee BDD V5
+  patienteId?: string;
+  titre?: string;
   notes?: string;
+  dateVisite?: string;
   mesures?: CreateMesureRequest[];
 }
 

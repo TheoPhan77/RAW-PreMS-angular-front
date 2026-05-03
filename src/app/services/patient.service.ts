@@ -56,4 +56,12 @@ export class PatientService {
   getPatientesArchivees(): Observable<Patiente[]> {
     return this.http.get<Patiente[]>(`${this.apiUrl}/archivees`);
   }
+
+  // PATCH /patientes/{pid}/grossesses/{gid}/risque — met à jour le niveau de risque calculé
+  mettreAJourRisqueGrossesse(patienteId: string, grossesseId: number, niveauRisque: string): Observable<Grossesse> {
+    return this.http.patch<Grossesse>(
+      `${this.apiUrl}/${patienteId}/grossesses/${grossesseId}/risque`,
+      { niveauRisque }
+    );
+  }
 }

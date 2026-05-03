@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
+import { VisiteService } from '../../services/visite.service';
 import { Patiente } from '../../models/patient.model';
+import { Visite } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
@@ -18,12 +21,14 @@ export class DashboardComponent implements OnInit {
 
   medecin: Medecin | null = null;
   patientes: Patiente[] = [];
+  visites: Visite[] = [];
   isLoading = true;
   errorMessage = '';
 
   constructor(
     private authService: AuthService,
     private patientService: PatientService,
+    private visiteService: VisiteService,
     private router: Router
   ) {}
 
@@ -32,18 +37,19 @@ export class DashboardComponent implements OnInit {
       this.medecin = medecin;
     });
 
-    this.patientService.getPatientes().subscribe({
-      next: (data) => {
-        this.patientes = data;
+    forkJoin({
+      patientes: this.patientService.getPatientes(),
+      visites: this.visiteService.getAllVisites()
+    }).subscribe({
+      next: ({ patientes, visites }) => {
+        this.patientes = patientes;
+        this.visites = visites;
         this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
-        if (err.status === 401) {
-          this.router.navigate(['/login']);
-        } else {
-          this.errorMessage = 'Impossible de charger les patientes.';
-        }
+        if (err.status === 401) this.router.navigate(['/login']);
+        else this.errorMessage = 'Impossible de charger les données.';
       }
     });
   }
@@ -93,9 +99,36 @@ export class DashboardComponent implements OnInit {
     return patiente.grossesses?.some(g => g.statut === 'EN_COURS') ?? false;
   }
 
+  get isPrincipal(): boolean { return this.authService.isPrincipal(); }
+  get isVisiteur(): boolean { return this.authService.isVisiteur(); }
+
   get todayLabel(): string {
     return new Date().toLocaleDateString('fr-FR', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
+  }
+
+  get salutation(): string {
+    const nom = this.medecin?.nom?.split(' ')[0] ?? '';
+    return this.isVisiteur
+      ? `Bonjour, ${nom} — Bonne tournée`
+      : `Bonjour, ${nom}`;
+  }
+
+  get visitesDerniers30Jours(): number {
+    const limite = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return this.visites.filter(v => {
+      const ref = v.creeLe || v.dateVisite;
+      return ref && new Date(ref).getTime() >= limite;
+    }).length;
+  }
+
+  get grossessesAttenteValidation(): number {
+    return this.patientes.reduce((count, p) => {
+      const enAttente = p.grossesses?.filter(g =>
+        g.statut === 'EN_COURS'
+      ).length ?? 0;
+      return count + enAttente;
+    }, 0);
   }
 }

@@ -144,6 +144,31 @@
   text-overflow: ellipsis;
 }
 
+.user-avatar.visiteur {
+  background: linear-gradient(135deg, #7B5C2A, #C8791A);
+}
+
+.role-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.badge-principal {
+  background: rgba(61, 139, 90, 0.18);
+  color: rgba(130, 210, 150, 0.85);
+}
+
+.badge-visiteur {
+  background: rgba(200, 121, 26, 0.18);
+  color: rgba(220, 160, 80, 0.9);
+}
+
 .user-id {
   font-family: 'DM Sans', sans-serif;
   font-size: 11px;

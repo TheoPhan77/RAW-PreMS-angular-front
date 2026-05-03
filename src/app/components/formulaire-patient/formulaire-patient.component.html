@@ -26,7 +26,10 @@
             <span *ngIf="!isSaving">Sauvegarder</span>
             <span *ngIf="isSaving" class="spinner-sm"></span>
           </button>
-          <button class="btn-primary" (click)="valider()" [disabled]="!q.id || q.statut === 'VALIDE'">Valider</button>
+          <button *ngIf="isPrincipal" class="btn-primary" (click)="valider()" [disabled]="!q.id || q.statut === 'VALIDE'">Valider</button>
+          <span *ngIf="!isPrincipal && q.id && q.statut !== 'VALIDE'" class="badge-attente">
+            En attente de validation
+          </span>
         </div>
       </div>
 

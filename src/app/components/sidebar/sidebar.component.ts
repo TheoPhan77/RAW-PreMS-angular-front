@@ -23,6 +23,19 @@ export class SidebarComponent implements OnInit {
     this.authService.medecin$.subscribe(m => this.medecin = m);
   }
 
+  get isPrincipal(): boolean { return this.authService.isPrincipal(); }
+  get isVisiteur(): boolean { return this.authService.isVisiteur(); }
+
+  get prefixeNom(): string {
+    if (!this.medecin?.role) return 'Dr.';
+    return this.medecin.role === 'VISITEUR' ? 'Sf./Inf.' : 'Dr.';
+  }
+
+  get libelleRole(): string {
+    if (!this.medecin?.role) return 'Médecin principal';
+    return this.medecin.role === 'VISITEUR' ? 'Médecin visiteur' : 'Médecin principal';
+  }
+
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);

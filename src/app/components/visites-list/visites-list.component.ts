@@ -2,7 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { VisiteService } from '../../services/visite.service';
+import { PatientService } from '../../services/patient.service';
 import { AuthService } from '../../services/auth.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
@@ -20,9 +22,11 @@ export class VisitesListComponent implements OnInit {
   isLoading = true;
   errorMessage = '';
   medecin: any = null;
+  nomsPatientes: Map<string, string> = new Map();
 
   constructor(
     private visiteService: VisiteService,
+    private patientService: PatientService,
     private authService: AuthService,
     private router: Router
   ) {}
@@ -35,9 +39,13 @@ export class VisitesListComponent implements OnInit {
   chargerVisites(): void {
     this.isLoading = true;
     this.errorMessage = '';
-    this.visiteService.getAllVisites().subscribe({
-      next: (data) => {
-        this.visites = data.sort((a, b) =>
+    forkJoin({
+      visites: this.visiteService.getAllVisites(),
+      patientes: this.patientService.getPatientes()
+    }).subscribe({
+      next: ({ visites, patientes }) => {
+        patientes.forEach(p => this.nomsPatientes.set(p.id, p.nomComplet));
+        this.visites = visites.sort((a: any, b: any) =>
           new Date(b.dateVisite).getTime() - new Date(a.dateVisite).getTime()
         );
         this.visitesFiltrees = [...this.visites];
@@ -50,17 +58,30 @@ export class VisitesListComponent implements OnInit {
     });
   }
 
+  nomPatiente(patienteId: string): string {
+    if (!patienteId) return 'Patiente non identifiée';
+    return this.nomsPatientes.get(patienteId) ?? patienteId;
+  }
+
+  initialePatiente(patienteId: string): string {
+    if (!patienteId) return '?';
+    const nom = this.nomsPatientes.get(patienteId);
+    return nom ? nom.charAt(0).toUpperCase() : patienteId.charAt(0).toUpperCase();
+  }
+
   onRecherche(): void {
     const q = this.recherche.toLowerCase();
-    this.visitesFiltrees = this.visites.filter(v =>
-      v.patienteId?.toLowerCase().includes(q) ||
+    this.visitesFiltrees = this.visites.filter((v: any) =>
+      this.nomPatiente(v.patienteId).toLowerCase().includes(q) ||
       v.statut?.toLowerCase().includes(q) ||
       v.notes?.toLowerCase().includes(q)
     );
   }
 
-  voirPatiente(patienteId: string): void {
-    this.router.navigate(['/patientes', patienteId]);
+  voirVisites(v: any): void {
+    this.router.navigate(['/visites/grossesse', v.grossesseId], {
+      queryParams: { patienteId: v.patienteId }
+    });
   }
 
   formatDate(dateStr: string): string {

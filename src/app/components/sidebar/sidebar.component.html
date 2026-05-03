@@ -50,9 +50,12 @@
 
 <div class="sidebar-footer">
   <div class="user-card" *ngIf="medecin">
-    <div class="user-avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
+    <div class="user-avatar" [class.visiteur]="isVisiteur">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
     <div class="user-info">
-      <span class="user-name">Dr. {{ medecin.nom }}</span>
+      <span class="user-name">{{ prefixeNom }} {{ medecin.nom }}</span>
+      <span class="role-badge" [class.badge-visiteur]="isVisiteur" [class.badge-principal]="isPrincipal">
+        {{ libelleRole }}
+      </span>
       <span class="user-id">{{ medecin.identifiant }}</span>
     </div>
   </div>

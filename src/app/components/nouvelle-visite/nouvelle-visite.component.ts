@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
 import { VisiteService } from '../../services/visite.service';
 import { AuthService } from '../../services/auth.service';
 import { CreateVisiteRequest, CreateMesureRequest, CODES_MESURE } from '../../models/visite.model';
@@ -25,6 +26,7 @@ export class NouvelleVisiteComponent implements OnInit {
     grossesseId: 0,
     patienteId: undefined,
     notes: '',
+    dateVisite: new Date().toISOString().split('T')[0],
     mesures: []
   };
 
@@ -48,7 +50,8 @@ export class NouvelleVisiteComponent implements OnInit {
 
     this.route.queryParams.subscribe(params => {
       if (params['grossesseId']) this.visite.grossesseId = Number(params['grossesseId']);
-      if (params['patienteId'])  this.visite.patienteId  = params['patienteId'];
+      const pid = params['patienteId'];
+      if (pid && pid !== '0') this.visite.patienteId = pid;
     });
   }
 
@@ -74,12 +77,21 @@ export class NouvelleVisiteComponent implements OnInit {
 
     this.visiteService.creerVisite(this.visite).subscribe({
       next: (v) => {
-        // Retourner vers l'historique des visites de la grossesse
-        this.router.navigate(['/visites/grossesse', this.visite.grossesseId]);
+        // Sauvegarder les mesures actives en parallèle
+        const appels = mesures.length > 0
+          ? forkJoin(mesures.map(m => this.visiteService.ajouterMesure(v.id, m)))
+          : of([]);
+
+        appels.subscribe({
+          next: () => this.router.navigate(['/visites/grossesse', this.visite.grossesseId]),
+          error: () => this.router.navigate(['/visites/grossesse', this.visite.grossesseId])
+        });
       },
-      error: () => {
+      error: (err) => {
         this.isSaving = false;
-        this.errorMessage = 'Erreur lors de la création de la visite.';
+        const detail = err?.error?.message || err?.error || '';
+        this.errorMessage = `Erreur ${err?.status ?? ''} lors de la création de la visite.${detail ? ' — ' + detail : ''}`;
+        console.error('[NouvelleVisite] Erreur création visite:', err);
       }
     });
   }
