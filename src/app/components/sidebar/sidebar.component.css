@@ -7,17 +7,103 @@
   flex-shrink: 0;
   background: #0E2117;
   padding: 1.5rem 1rem 1.25rem;
+  transition: transform 0.3s ease, width 0.3s ease;
+  position: relative;
+  z-index: 1000;
+}
+
+/* ============== DESKTOP (>= 1024px) ============== */
+@media (min-width: 1024px) {
+  :host {
+    width: 228px;
+    flex-shrink: 0;
+    transform: translateX(0);
+    position: relative;
+  }
+
+  .sidebar-toggle {
+    display: none !important;
+  }
+}
+
+/* ============== TABLET (768px - 1023px) ============== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :host {
+    width: 228px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+  }
+
+  :host.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-toggle {
+    display: flex !important;
+  }
+}
+
+/* ============== MOBILE (< 768px) ============== */
+@media (max-width: 767px) {
+  :host {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    max-width: 90vw;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+    padding: 1rem 0.75rem 1.25rem;
+    overflow-y: auto;
+    z-index: 999;
+  }
+
+  :host.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-toggle {
+    display: flex !important;
+  }
+
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand-title,
+  .brand-sub {
+    font-size: 12px;
+  }
+
+  .nav-link span {
+    font-size: 13px;
+  }
+
+  .user-name {
+    font-size: 12px;
+  }
 }
 
 .sidebar-header {
   margin-bottom: 2rem;
   padding: 0 0.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 1;
 }
 
 .brand-logo {
@@ -47,6 +133,25 @@
   color: rgba(180, 200, 160, 0.5);
   margin-top: 1px;
   font-family: 'DM Sans', sans-serif;
+}
+
+/* ============== SIDEBAR TOGGLE BUTTON ============== */
+.sidebar-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: rgba(240, 230, 200, 0.8);
+  cursor: pointer;
+  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: color 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  color: #F0E8D0;
 }
 
 .sidebar-nav {
@@ -81,6 +186,9 @@
   text-decoration: none;
   transition: all 0.18s ease;
   border-left: 2.5px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-link:hover {
@@ -132,6 +240,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 0;
 }
 
 .user-name {
@@ -188,14 +297,54 @@
   border-radius: 8px;
   font-family: 'DM Sans', sans-serif;
   font-size: 13px;
-  color: rgba(160, 190, 140, 0.5);
+  color: #a0be8c80;
   cursor: pointer;
   width: 100%;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .btn-logout:hover {
-  background: rgba(220, 60, 60, 0.1);
-  border-color: rgba(220, 60, 60, 0.2);
-  color: #FCA5A5;
+  background: #dc3c3c1a;
+  border-color: #dc3c3c33;
+  color: #fca5a5;
+}
+
+/* ============== OVERLAY POUR MOBILE ============== */
+@media (max-width: 1023px) {
+  :host.open::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+  }
+}
+
+/* ============== SCROLL POUR MOBILE ============== */
+@media (max-width: 767px) {
+  :host {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+
+  :host::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  :host::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  :host::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+  }
+
+  :host::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
 }

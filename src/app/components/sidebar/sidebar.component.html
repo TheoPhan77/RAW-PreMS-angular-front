@@ -11,11 +11,18 @@
       <div class="brand-sub">Suivi périnatal</div>
     </div>
   </div>
+  <button class="sidebar-toggle" (click)="toggleSidebar()" [attr.aria-label]="'Toggler la barre latérale'">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
 </div>
 
 <nav class="sidebar-nav">
   <span class="nav-label">Navigation</span>
-  <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+  <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeSidebarOnMobile()">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
       <rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
@@ -24,21 +31,21 @@
     </svg>
     <span>Tableau de bord</span>
   </a>
-  <a class="nav-link" routerLink="/patientes" routerLinkActive="active">
+  <a class="nav-link" routerLink="/patientes" routerLinkActive="active" (click)="closeSidebarOnMobile()">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
       <path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
     <span>Patientes</span>
   </a>
-  <a class="nav-link" routerLink="/visites" routerLinkActive="active">
+  <a class="nav-link" routerLink="/visites" routerLinkActive="active" (click)="closeSidebarOnMobile()">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
     <span>Visites</span>
   </a>
-  <a class="nav-link" routerLink="/kit" routerLinkActive="active">
+  <a class="nav-link" routerLink="/kit" routerLinkActive="active" (click)="closeSidebarOnMobile()">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <rect x="1.5" y="5" width="13" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M5.5 5V3.5A1.5 1.5 0 017 2h2A1.5 1.5 0 0110.5 3.5V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
