@@ -59,8 +59,8 @@
           </div>
           <div class="table-row" *ngFor="let v of visitesFiltrees" (click)="voirVisites(v)">
             <div class="col-date">
-              <span class="date-jour">{{ formatDate(v.creeLe || v.dateVisite) }}</span>
-              <span class="date-heure">{{ formatHeure(v.creeLe || v.dateVisite) }}</span>
+              <span class="date-jour">{{ formatDate(v.dateVisite || v.creeLe) }}</span>
+              <span class="date-heure">{{ formatHeure(v.dateVisite || v.creeLe) }}</span>
             </div>
             <div class="col-patiente">
               <div class="avatar-sm" [style.background]="getAvatarColor(v.patienteId)">{{ initialePatiente(v.patienteId) }}</div>
