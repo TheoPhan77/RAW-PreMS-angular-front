@@ -6,7 +6,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class FamilleService {
 
-  private apiUrl = 'http://localhost:8080/patientes';
+  private apiUrl = '/api/patientes';
 
   constructor(private http: HttpClient) {}
 
