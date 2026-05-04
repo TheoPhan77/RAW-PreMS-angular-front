@@ -11,12 +11,6 @@
         <p>{{ visitesFiltrees.length }} visite{{ visitesFiltrees.length > 1 ? 's' : '' }} au total</p>
       </div>
       <div class="header-right">
-        <button class="btn-primary" routerLink="/visites/nouvelle">
-          <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-            <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nouvelle visite
-        </button>
         <div class="vue-toggle">
         <button class="vue-btn" [class.active]="vue === 'liste'" (click)="vue = 'liste'" title="Vue liste">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
