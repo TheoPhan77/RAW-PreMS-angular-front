@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
-import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
@@ -14,28 +13,25 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
   styleUrl: './kit-presentation.component.css'
 })
 export class KitPresentationComponent implements OnInit {
+
   youtubeVideoUrl: SafeResourceUrl;
-  medecin: Medecin | null = null;
+  pdfUrl: SafeResourceUrl;
+  activeTab: 'presentation' | 'manuel' = 'presentation';
 
   constructor(
     private sanitizer: DomSanitizer,
     private authService: AuthService,
     private router: Router
   ) {
-    // Convertir le lien partagé en embed URL
     this.youtubeVideoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
       'https://www.youtube.com/embed/UQDvqI7I7q4?si=Jmr-hywQvfq6SGfz'
+    );
+    this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      'assets/manuel-kit.pdf'
     );
   }
 
   ngOnInit(): void {
-    this.authService.medecin$.subscribe(medecin => {
-      this.medecin = medecin;
-    });
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    this.authService.medecin$.subscribe(() => {});
   }
 }

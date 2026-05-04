@@ -44,4 +44,57 @@
 .spinner-sm{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .error-banner{background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#991B1B;margin-bottom:1rem;}
-.success-banner{background:#E8F5EC;border:1px solid #A8DDB8;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#1A6B3A;margin-bottom:1rem;}
+.success-banner{display:flex;align-items:center;gap:8px;background:#E8F5EC;border:1px solid #A8DDB8;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#1A6B3A;margin-bottom:1rem;}
+
+/* ── Cartes sections ── */
+.section-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+  margin-bottom: 1rem;
+}
+
+.section-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #F5EFE8;
+}
+
+.section-card-header h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1A0E00;
+  margin: 0;
+}
+
+.section-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-blue   { background: #EEF4FF; color: #3A6AC8; }
+.icon-red    { background: #FEE8EA; color: #C8351A; }
+.icon-green  { background: #EDFFF0; color: #1A7A40; }
+.icon-orange { background: #FFF0E0; color: #C8791A; }
+.icon-purple { background: #F4EEFF; color: #6B3FA0; }
+.icon-teal   { background: #E8F8FF; color: #0A7AB0; }
+
+/* Layout deux colonnes pour les petites cartes */
+.two-col-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0;
+}
+
+.two-col-cards .section-card { margin-bottom: 1rem; }

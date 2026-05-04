@@ -18,184 +18,251 @@
 
     <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-    <!-- Navigation sections -->
     <div class="sections-nav">
-      <button [class.active]="section === 'infos'"    (click)="section = 'infos'">Informations générales</button>
-      <button [class.active]="section === 'clinique'" (click)="section = 'clinique'">Examen clinique</button>
-      <button [class.active]="section === 'mesures'"  (click)="section = 'mesures'">Mesures</button>
+      <button [class.active]="section === 'infos'"    (click)="section = 'infos'">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 5h4M5 7.5h4M5 10h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Informations générales
+      </button>
+      <button [class.active]="section === 'clinique'" (click)="section = 'clinique'">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 7h5M7 4.5v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Examen clinique
+      </button>
+      <button [class.active]="section === 'mesures'"  (click)="section = 'mesures'">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 10l3-4 2.5 2.5L10 4l2 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Mesures
+      </button>
     </div>
 
-    <!-- ── Section : Informations générales ── -->
-    <div class="form-page-card" *ngIf="section === 'infos'">
-      <div class="form-group">
-        <label>Titre de la visite <span class="label-opt">— optionnel</span></label>
-        <input type="text" [(ngModel)]="visite.titre" name="titre"
-          placeholder="ex : Consultation T2, Urgence TA élevée, Visite terrain..." />
+    <!-- ── Informations générales ── -->
+    <ng-container *ngIf="section === 'infos'">
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-icon icon-blue">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="3" y="1" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Informations générales</h2>
+        </div>
+        <div class="form-group">
+          <label>Titre de la visite <span class="label-opt">— optionnel</span></label>
+          <input type="text" [(ngModel)]="visite.titre" name="titre"
+            placeholder="ex : Consultation T2, Urgence TA élevée, Visite terrain..."/>
+        </div>
+        <div class="form-group">
+          <label>Date de la visite</label>
+          <input type="date" [(ngModel)]="visite.dateVisite" name="dateVisite"/>
+        </div>
+        <div class="form-group">
+          <label>Notes cliniques</label>
+          <textarea [(ngModel)]="visite.notes" name="notes" rows="5"
+            placeholder="Observations, remarques, prescriptions..."></textarea>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Date de la visite</label>
-        <input type="date" [(ngModel)]="visite.dateVisite" name="dateVisite" />
-      </div>
-      <div class="form-group">
-        <label>Notes cliniques</label>
-        <textarea [(ngModel)]="visite.notes" name="notes" rows="4"
-          placeholder="Observations, remarques, prescriptions..."></textarea>
-      </div>
-    </div>
+    </ng-container>
 
-    <!-- ── Section : Examen clinique ── -->
-    <div class="form-page-card" *ngIf="section === 'clinique'">
+    <!-- ── Examen clinique ── -->
+    <ng-container *ngIf="section === 'clinique'">
 
-      <h3>Symptômes et signes</h3>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label>Saignements</label>
-          <select [(ngModel)]="visite.saignements">
-            <option value="">—</option>
-            <option value="AUCUN">Aucun</option>
-            <option value="DEBUT_GROSSESSE">En début de grossesse</option>
-            <option value="ACTUELLEMENT">Actuellement</option>
-            <option value="LES_DEUX">Début + actuellement</option>
-          </select>
+      <!-- Symptômes -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-icon icon-orange">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v3M8 11v3M2 8h3M11 8h3M4.2 4.2l2.1 2.1M9.7 9.7l2.1 2.1M4.2 11.8l2.1-2.1M9.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Symptômes et signes</h2>
         </div>
-        <div class="form-group">
-          <label>Fièvre</label>
-          <select [(ngModel)]="visite.fievre">
-            <option [ngValue]="null">Non renseigné</option>
-            <option [ngValue]="true">Oui</option>
-            <option [ngValue]="false">Non</option>
-          </select>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Saignements</label>
+            <select [(ngModel)]="visite.saignements">
+              <option value="">—</option>
+              <option value="AUCUN">Aucun</option>
+              <option value="DEBUT_GROSSESSE">En début de grossesse</option>
+              <option value="ACTUELLEMENT">Actuellement</option>
+              <option value="LES_DEUX">Début + actuellement</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fièvre</label>
+            <select [(ngModel)]="visite.fievre">
+              <option [ngValue]="null">Non renseigné</option>
+              <option [ngValue]="true">Oui</option>
+              <option [ngValue]="false">Non</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Température (°C)</label>
+            <input type="number" [(ngModel)]="visite.febriciteMesure" step="0.1" [disabled]="!visite.fievre"/>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Température (°C)</label>
-          <input type="number" [(ngModel)]="visite.febriciteMesure" step="0.1" [disabled]="!visite.fievre"/>
-        </div>
-      </div>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label>Écoulement liquidien</label>
-          <select [(ngModel)]="visite.ecoulementLiquide">
-            <option value="">—</option>
-            <option value="AUCUN">Aucun</option>
-            <option value="SUSPECT">Suspect</option>
-            <option value="CONFIRME">Confirmé</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Dépigmentation de la peau</label>
-          <select [(ngModel)]="visite.depigmentationPeau">
-            <option [ngValue]="null">Non renseigné</option>
-            <option [ngValue]="true">Oui</option>
-            <option [ngValue]="false">Non</option>
-          </select>
-        </div>
-      </div>
-
-      <h3>Pression artérielle (HTA)</h3>
-      <p class="hint">HTA si systolique &gt; 140 mmHg ou diastolique &gt; 90 mmHg (avant 20 SA)</p>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Systolique (mmHg)</label>
-          <input type="number" [(ngModel)]="visite.htaSystolique"/>
-        </div>
-        <div class="form-group">
-          <label>Diastolique (mmHg)</label>
-          <input type="number" [(ngModel)]="visite.htaDiastolique"/>
-        </div>
-      </div>
-
-      <h3>Examen physique</h3>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label>Périmètre brachial (cm)</label>
-          <input type="number" [(ngModel)]="visite.perimetreBrachial" step="0.1"/>
-        </div>
-        <div class="form-group">
-          <label>Hauteur utérine (cm)</label>
-          <input type="number" [(ngModel)]="visite.hauteurUterine" step="0.1"/>
-        </div>
-        <div class="form-group">
-          <label>Position du fœtus</label>
-          <select [(ngModel)]="visite.positionFoetus">
-            <option value="">—</option>
-            <option value="CEPHALIQUE">Céphalique</option>
-            <option value="SIEGEANT">Siégeant</option>
-            <option value="TRANSVERSE">Transverse</option>
-            <option value="EXTRA_UTERINE">Suspicion extra-utérine</option>
-          </select>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Écoulement liquidien</label>
+            <select [(ngModel)]="visite.ecoulementLiquide">
+              <option value="">—</option>
+              <option value="AUCUN">Aucun</option>
+              <option value="SUSPECT">Suspect</option>
+              <option value="CONFIRME">Confirmé</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Dépigmentation de la peau</label>
+            <select [(ngModel)]="visite.depigmentationPeau">
+              <option [ngValue]="null">Non renseigné</option>
+              <option [ngValue]="true">Oui</option>
+              <option [ngValue]="false">Non</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <h3>Pathologies</h3>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label>Drépanocytose</label>
-          <select [(ngModel)]="visite.drepanocytose">
-            <option [ngValue]="null">Non renseigné</option>
-            <option [ngValue]="true">Oui</option>
-            <option [ngValue]="false">Non</option>
-          </select>
+      <!-- HTA -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-icon icon-red">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 3C8 3 3 6.5 3 10a5 5 0 0 0 10 0C13 6.5 8 3 8 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 10h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Pression artérielle (HTA)</h2>
+        </div>
+        <p class="hint">HTA si systolique &gt; 140 mmHg ou diastolique &gt; 90 mmHg (avant 20 SA)</p>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Systolique (mmHg)</label>
+            <input type="number" [(ngModel)]="visite.htaSystolique"/>
+          </div>
+          <div class="form-group">
+            <label>Diastolique (mmHg)</label>
+            <input type="number" [(ngModel)]="visite.htaDiastolique"/>
+          </div>
         </div>
       </div>
 
-      <h3>Diabète</h3>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Diabète préexistant</label>
-          <select [(ngModel)]="visite.diabetePreexistant">
-            <option [ngValue]="null">Non renseigné</option>
-            <option [ngValue]="true">Oui</option>
-            <option [ngValue]="false">Non</option>
-          </select>
+      <!-- Examen physique -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-icon icon-purple">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M4 14c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Examen physique</h2>
         </div>
-        <div class="form-group" *ngIf="visite.diabetePreexistant">
-          <label>Glycémie à jeun (g/L)</label>
-          <input type="text" [(ngModel)]="visite.diabetePreexistantGlycemie"/>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Périmètre brachial (cm)</label>
+            <input type="number" [(ngModel)]="visite.perimetreBrachial" step="0.1"/>
+          </div>
+          <div class="form-group">
+            <label>Hauteur utérine (cm)</label>
+            <input type="number" [(ngModel)]="visite.hauteurUterine" step="0.1"/>
+          </div>
+          <div class="form-group">
+            <label>Position du fœtus</label>
+            <select [(ngModel)]="visite.positionFoetus">
+              <option value="">—</option>
+              <option value="CEPHALIQUE">Céphalique</option>
+              <option value="SIEGEANT">Siégeant</option>
+              <option value="TRANSVERSE">Transverse</option>
+              <option value="EXTRA_UTERINE">Suspicion extra-utérine</option>
+            </select>
+          </div>
         </div>
       </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Diabète gestationnel</label>
-          <select [(ngModel)]="visite.diabeteGestationnel">
-            <option [ngValue]="null">Non renseigné</option>
-            <option [ngValue]="true">Oui</option>
-            <option [ngValue]="false">Non</option>
-          </select>
-        </div>
-        <div class="form-group" *ngIf="visite.diabeteGestationnel">
-          <label>Description</label>
-          <input type="text" [(ngModel)]="visite.diabeteGestionnelDesc"/>
-        </div>
-      </div>
-    </div>
 
-    <!-- ── Section : Mesures ── -->
-    <div class="form-page-card" *ngIf="section === 'mesures'">
-      <p class="section-hint">Cochez les mesures à enregistrer pour cette visite</p>
-      <div class="mesures-grid">
-        <div class="mesure-item" *ngFor="let m of mesuresDisponibles" [class.active]="m.actif">
-          <div class="mesure-header" (click)="m.actif = !m.actif">
-            <div class="mesure-check">
-              <svg *ngIf="m.actif" width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+      <!-- Pathologies & Diabète -->
+      <div class="two-col-cards">
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-icon icon-teal">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2L10 6H14L11 9L12 13L8 11L4 13L5 9L2 6H6L8 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
             </div>
-            <span class="mesure-label">{{ m.label }}</span>
-            <span class="mesure-unite">{{ m.unite }}</span>
+            <h2>Pathologies</h2>
           </div>
-          <div class="mesure-input" *ngIf="m.actif">
-            <input *ngIf="m.type === 'num'" type="number" [(ngModel)]="m.valeurNum" [name]="m.code"
-              [placeholder]="'Valeur en ' + m.unite" step="0.1"/>
-            <input *ngIf="m.type === 'texte'" type="text" [(ngModel)]="m.valeurTexte" [name]="m.code"
-              [placeholder]="m.code === 'TENSION' ? 'ex: 120/80' : 'Valeur'"/>
+          <div class="form-group">
+            <label>Drépanocytose</label>
+            <select [(ngModel)]="visite.drepanocytose">
+              <option [ngValue]="null">Non renseigné</option>
+              <option [ngValue]="true">Oui</option>
+              <option [ngValue]="false">Non</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-icon icon-green">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8h5M8 5.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <h2>Diabète</h2>
+          </div>
+          <div class="form-row-2" style="margin-bottom:12px">
+            <div class="form-group">
+              <label>Diabète préexistant</label>
+              <select [(ngModel)]="visite.diabetePreexistant">
+                <option [ngValue]="null">Non renseigné</option>
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+            <div class="form-group" *ngIf="visite.diabetePreexistant">
+              <label>Glycémie à jeun (g/L)</label>
+              <input type="text" [(ngModel)]="visite.diabetePreexistantGlycemie"/>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Diabète gestationnel</label>
+              <select [(ngModel)]="visite.diabeteGestationnel">
+                <option [ngValue]="null">Non renseigné</option>
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+            <div class="form-group" *ngIf="visite.diabeteGestationnel">
+              <label>Description</label>
+              <input type="text" [(ngModel)]="visite.diabeteGestionnelDesc"/>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+    </ng-container>
+
+    <!-- ── Mesures ── -->
+    <ng-container *ngIf="section === 'mesures'">
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-icon icon-blue">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12l3.5-5 2.5 3 2.5-4 3.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2>Mesures à enregistrer</h2>
+        </div>
+        <p class="section-hint">Cochez les mesures à enregistrer pour cette visite</p>
+        <div class="mesures-grid">
+          <div class="mesure-item" *ngFor="let m of mesuresDisponibles" [class.active]="m.actif">
+            <div class="mesure-header" (click)="m.actif = !m.actif">
+              <div class="mesure-check">
+                <svg *ngIf="m.actif" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="mesure-label">{{ m.label }}</span>
+              <span class="mesure-unite">{{ m.unite }}</span>
+            </div>
+            <div class="mesure-input" *ngIf="m.actif">
+              <input *ngIf="m.type === 'num'" type="number" [(ngModel)]="m.valeurNum" [name]="m.code"
+                [placeholder]="'Valeur en ' + m.unite" step="0.1"/>
+              <input *ngIf="m.type === 'texte'" type="text" [(ngModel)]="m.valeurTexte" [name]="m.code"
+                [placeholder]="m.code === 'TENSION' ? 'ex: 120/80' : 'Valeur'"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
 
     <div class="form-footer">
       <button class="btn-secondary" (click)="annuler()" [disabled]="isSaving">Annuler</button>
       <button class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+          <path d="M2 12h10M7 2v7M4 6l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <span *ngIf="!isSaving">Enregistrer la visite</span>
         <span *ngIf="isSaving" class="spinner-sm"></span>
       </button>

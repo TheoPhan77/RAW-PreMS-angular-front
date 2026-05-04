@@ -5,60 +5,67 @@ import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FamilleService } from '../../services/famille.service';
 import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
-import { MembreFamille, RisqueBiologique, LIENS_PARENTE, RISQUES_COMMUNS } from '../../models/famille.model';
+import { RisqueHereditaireService } from '../../services/risque-hereditaire.service';
+import {
+  MembreFamille, RisqueBiologique, RisqueHereditaire,
+  LIENS_PARENTE_GROUPES, RISQUES_PAR_GROUPE, MALADIES_HEREDITAIRES,
+  MODE_TRANSMISSION_LABELS, ModeTransmission, getCoteFromLien
+} from '../../models/famille.model';
 import { Patiente } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-famille-arbre',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, SidebarComponent],
   templateUrl: './famille-arbre.component.html',
   styleUrl: './famille-arbre.component.css'
 })
 export class FamilleArbreComponent implements OnInit {
 
-  patienteId: string = '';
+  patienteId = '';
   patiente: Patiente | null = null;
   medecin: Medecin | null = null;
   membres: MembreFamille[] = [];
   loading = false;
+  errorMessage = '';
 
-  liensParente = LIENS_PARENTE;
-  risquesCommuns = RISQUES_COMMUNS;
+  liensParenteGroupes = LIENS_PARENTE_GROUPES;
+  risquesParGroupe = RISQUES_PAR_GROUPE;
+  modeTransmissionLabels = MODE_TRANSMISSION_LABELS;
 
   // Formulaire ajout membre
   showFormMembre = false;
-  nouveauMembre: Partial<MembreFamille> = {
-    prenom: '', nom: '', lienParente: '', cote: 'MATERNEL', risquesBiologiques: []
-  };
+  nouveauMembre: Partial<MembreFamille> = { prenom: '', nom: '', lienParente: '', risquesBiologiques: [] };
 
   // Formulaire ajout risque
   membreSelectionne: MembreFamille | null = null;
   showFormRisque = false;
-  nouveauRisque: Partial<RisqueBiologique> = { nom: '', gravite: 'MODERE' };
+  nouveauRisque: Partial<RisqueBiologique> = { nom: '', gravite: 'MODERE', modeTransmission: undefined };
   autreRisque = '';
+  modeTransmissionAutoDetecte: string | null = null;
 
-  // Membre dont on affiche le détail
+  // Détail d'un membre
   membreDetail: MembreFamille | null = null;
+
+  // Analyse héréditaire
+  risquesHereditaires: RisqueHereditaire[] = [];
+  showAnalyse = true;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private familleService: FamilleService,
     private patientService: PatientService,
-    private authService: AuthService
+    private authService: AuthService,
+    private risqueService: RisqueHereditaireService
   ) {}
 
   ngOnInit(): void {
     this.authService.medecin$.subscribe(m => this.medecin = m);
     const id = this.route.snapshot.paramMap.get('id');
-    
-    if (!id) {
-      this.router.navigate(['/patientes']);
-      return;
-    }
-    
+    if (!id) { this.router.navigate(['/patientes']); return; }
     this.patienteId = id;
     this.patientService.getPatiente(this.patienteId).subscribe(p => this.patiente = p);
     this.chargerFamille();
@@ -69,148 +76,126 @@ export class FamilleArbreComponent implements OnInit {
     this.familleService.getArbre(this.patienteId).subscribe(
       (membres) => {
         this.membres = membres;
+        this.risquesHereditaires = this.risqueService.calculerRisques(membres);
         this.loading = false;
       },
       (error) => {
-        console.error('Erreur lors du chargement de la famille:', error);
+        console.error('Erreur chargement famille:', error);
         this.loading = false;
-        this.membres = [];
       }
     );
   }
 
-  // Grouper les membres par côté pour l'affichage en arbre
-  get cotesMaternel(): MembreFamille[] {
-    return this.membres.filter(m => m.cote === 'MATERNEL');
-  }
-  get cotesPaternel(): MembreFamille[] {
-    return this.membres.filter(m => m.cote === 'PATERNEL');
-  }
-  get cotesConjoint(): MembreFamille[] {
-    return this.membres.filter(m => m.cote === 'CONJOINT');
-  }
-  get cotesAutre(): MembreFamille[] {
-    return this.membres.filter(m => m.cote === 'AUTRE');
-  }
+  // ─── Getters groupes ────────────────────────────────────────────────────
+  get cotesMaternel() { return this.membres.filter(m => m.cote === 'MATERNEL'); }
+  get cotesPaternel() { return this.membres.filter(m => m.cote === 'PATERNEL'); }
+  get cotesConjoint() { return this.membres.filter(m => m.cote === 'CONJOINT'); }
+  get cotesAutre()    { return this.membres.filter(m => m.cote === 'AUTRE');    }
 
+  // ─── Ajout membre ───────────────────────────────────────────────────────
   ajouterMembre(): void {
     if (!this.nouveauMembre.nom || !this.nouveauMembre.lienParente) return;
-    
     this.loading = true;
+    this.errorMessage = '';
     this.familleService.ajouterMembre(this.patienteId, {
       prenom: this.nouveauMembre.prenom ?? '',
       nom: this.nouveauMembre.nom!,
       lienParente: this.nouveauMembre.lienParente!,
-      cote: this.nouveauMembre.cote!,
+      cote: getCoteFromLien(this.nouveauMembre.lienParente!),
       dateNaissance: this.nouveauMembre.dateNaissance,
       risquesBiologiques: []
     }).subscribe(
       () => {
         this.chargerFamille();
         this.showFormMembre = false;
-        this.nouveauMembre = { prenom: '', nom: '', lienParente: '', cote: 'MATERNEL', risquesBiologiques: [] };
+        this.nouveauMembre = { prenom: '', nom: '', lienParente: '', risquesBiologiques: [] };
       },
       (error) => {
-        console.error('Erreur lors de l\'ajout du membre:', error);
+        this.errorMessage = `Erreur ${error.status} : ${error.error?.message || error.message || JSON.stringify(error.error)}`;
         this.loading = false;
       }
     );
   }
 
+  // ─── Suppression membre ─────────────────────────────────────────────────
   supprimerMembre(id: string): void {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce membre ?')) return;
-    
+    if (!confirm('Supprimer ce membre ?')) return;
     this.loading = true;
     this.familleService.supprimerMembre(this.patienteId, id).subscribe(
-      () => {
-        this.chargerFamille();
-        if (this.membreDetail?.id === id) this.membreDetail = null;
-      },
-      (error) => {
-        console.error('Erreur lors de la suppression du membre:', error);
-        this.loading = false;
-      }
+      () => { this.chargerFamille(); if (this.membreDetail?.id === id) this.membreDetail = null; },
+      () => { this.loading = false; }
     );
   }
 
+  // ─── Gestion risque ─────────────────────────────────────────────────────
   ouvrirDetail(membre: MembreFamille): void {
     this.membreDetail = membre;
     this.showFormRisque = false;
   }
 
+  ouvrirFormRisque(membre: MembreFamille): void {
+    this.membreSelectionne = membre;
+    this.membreDetail = membre;
+    this.nouveauRisque = { nom: '', gravite: 'MODERE', modeTransmission: undefined };
+    this.modeTransmissionAutoDetecte = null;
+    this.autreRisque = '';
+    this.showFormRisque = true;
+  }
+
+  onMaladieChange(): void {
+    const nom = this.nouveauRisque.nom;
+    const ref = MALADIES_HEREDITAIRES.find(m => m.nom === nom);
+    if (ref) {
+      this.nouveauRisque.modeTransmission = ref.transmission;
+      this.modeTransmissionAutoDetecte = this.modeTransmissionLabels[ref.transmission];
+    } else {
+      this.nouveauRisque.modeTransmission = undefined;
+      this.modeTransmissionAutoDetecte = null;
+    }
+  }
+
   ajouterRisque(): void {
     if (!this.membreSelectionne) return;
     const nom = this.nouveauRisque.nom === 'Autre' ? this.autreRisque : this.nouveauRisque.nom!;
-    
     this.loading = true;
     this.familleService.ajouterRisque(this.patienteId, this.membreSelectionne.id, {
-      nom, gravite: this.nouveauRisque.gravite!
+      nom,
+      gravite: this.nouveauRisque.gravite!,
+      modeTransmission: this.nouveauRisque.modeTransmission
     }).subscribe(
       () => {
         this.chargerFamille();
-        this.membreDetail = this.membres.find(m => m.id === this.membreSelectionne!.id) ?? null;
+        const id = this.membreSelectionne!.id;
+        setTimeout(() => { this.membreDetail = this.membres.find(m => m.id === id) ?? null; }, 300);
         this.showFormRisque = false;
-        this.nouveauRisque = { nom: '', gravite: 'MODERE' };
+        this.nouveauRisque = { nom: '', gravite: 'MODERE', modeTransmission: undefined };
         this.autreRisque = '';
+        this.modeTransmissionAutoDetecte = null;
       },
-      (error) => {
-        console.error('Erreur lors de l\'ajout du risque:', error);
-        this.loading = false;
-      }
+      () => { this.loading = false; }
     );
   }
 
   supprimerRisque(membreId: string, risqueId: string): void {
     this.loading = true;
     this.familleService.supprimerRisque(this.patienteId, membreId, risqueId).subscribe(
-      () => {
-        this.chargerFamille();
-        this.membreDetail = this.membres.find(m => m.id === membreId) ?? null;
-      },
-      (error) => {
-        console.error('Erreur lors de la suppression du risque:', error);
-        this.loading = false;
-      }
+      () => { this.chargerFamille(); setTimeout(() => { this.membreDetail = this.membres.find(m => m.id === membreId) ?? null; }, 300); },
+      () => { this.loading = false; }
     );
   }
 
-  ouvrirFormRisque(membre: MembreFamille): void {
-    this.membreSelectionne = membre;
-    this.membreDetail = membre;
-    this.showFormRisque = true;
-  }
-
+  // ─── Helpers ────────────────────────────────────────────────────────────
   getBadgeGravite(gravite: string): string {
-    switch(gravite) {
-      case 'ELEVE': return 'badge-danger';
-      case 'MODERE': return 'badge-warning';
-      default: return 'badge-low';
-    }
+    return gravite === 'ELEVE' ? 'badge-danger' : gravite === 'MODERE' ? 'badge-warning' : 'badge-low';
   }
 
-  // Récupère toutes les maladies graves (ELEVE) dans la famille
-  get maladiesGraves(): Array<{nom: string, membre: string, gravite: string}> {
-    const maladies: Array<{nom: string, membre: string, gravite: string}> = [];
-    this.membres.forEach(m => {
-      (m.risquesBiologiques || [])
-        .filter(r => r.gravite === 'ELEVE')
-        .forEach(r => {
-          maladies.push({
-            nom: r.nom,
-            membre: `${m.prenom} ${m.nom} (${m.lienParente})`,
-            gravite: r.gravite
-          });
-        });
-    });
-    return maladies;
+  getNiveauClass(niveau: string): string {
+    return niveau === 'ELEVE' ? 'niveau-eleve' : niveau === 'MODERE' ? 'niveau-modere' : 'niveau-faible';
   }
 
-  retour(): void {
-    this.router.navigate(['/patientes', this.patienteId]);
+  getTransmissionClass(t: ModeTransmission): string {
+    return `tx-${t.toLowerCase().replace('_', '-')}`;
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
+  retour(): void { this.router.navigate(['/patientes', this.patienteId]); }
 }

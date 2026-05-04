@@ -7,11 +7,12 @@ import { AuthService } from '../../services/auth.service';
 import { Patiente, Grossesse } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
 import { HttpClient } from '@angular/common/http';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-grossesses',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, SidebarComponent],
   templateUrl: './grossesses.component.html',
   styleUrl: './grossesses.component.css'
 })

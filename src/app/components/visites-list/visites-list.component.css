@@ -52,3 +52,212 @@
 .error-banner { padding: 12px 16px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; font-size: 13.5px; color: #991B1B; margin-bottom: 1.5rem; }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 3.5rem; color: #D4C8B0; background: white; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
 .empty-state p { font-size: 14px; color: #9B8660; }
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+/* ── Toggle vue liste/calendrier ── */
+.vue-toggle {
+  display: flex;
+  background: white;
+  border: 1px solid #E8DDD0;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.vue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9B8660;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.vue-btn:hover { background: #F8F4ED; color: #2C1A0A; }
+.vue-btn.active { background: #C8791A; color: white; }
+
+/* ── Calendrier ── */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.cal-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1A0E00;
+  min-width: 200px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.cal-nav-btn {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  background: white; border: 1px solid #E8DDD0;
+  border-radius: 9px; cursor: pointer; color: #6B5744;
+  transition: all 0.15s;
+}
+.cal-nav-btn:hover { background: #F5EFE8; border-color: #C8791A; color: #C8791A; }
+
+.cal-today-btn {
+  margin-left: 4px;
+  padding: 6px 14px;
+  background: white; border: 1px solid #E8DDD0;
+  border-radius: 9px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: #6B5744; cursor: pointer;
+  transition: all 0.15s;
+}
+.cal-today-btn:hover { background: #F5EFE8; border-color: #C8791A; color: #C8791A; }
+
+/* Layout calendrier + détail */
+.cal-layout { display: flex; gap: 20px; align-items: flex-start; }
+.cal-grid-container { flex: 1; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04); }
+
+/* Grille 7 colonnes */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.cal-day-header {
+  padding: 10px 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9B8660;
+  background: #F8F4ED;
+  border-bottom: 1px solid #F0E8DF;
+}
+
+.cal-cell {
+  min-height: 90px;
+  padding: 8px 10px;
+  border-right: 1px solid #F5EFE8;
+  border-bottom: 1px solid #F5EFE8;
+  transition: background 0.12s;
+  vertical-align: top;
+}
+
+.cal-cell:nth-child(7n) { border-right: none; }
+
+.cal-cell.mois-courant { background: white; cursor: default; }
+.cal-cell.mois-courant.a-des-visites { cursor: pointer; }
+.cal-cell.mois-courant.a-des-visites:hover { background: #FFF8F2; }
+.cal-cell.autre-mois { background: #FAFAF8; }
+.cal-cell.selectionne { background: #FFF0E0 !important; }
+
+.cal-cell.aujourd-hui .cal-num {
+  background: #C8791A;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-num {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2C1A0A;
+  margin-bottom: 6px;
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.autre-mois .cal-num { color: #C8BFB0; }
+
+/* Pastilles visites dans la cellule */
+.cal-pills { display: flex; flex-direction: column; gap: 3px; }
+
+.cal-pill {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cal-pill.statut-programme { background: #FEF3DC; color: #A86315; }
+.cal-pill.statut-realise   { background: #E8F5EC; color: #2D7D52; }
+.cal-pill.statut-annule    { background: #FEF2F2; color: #DC2626; }
+.cal-pill.statut-default   { background: #F1F5F9; color: #6B5035; }
+
+.cal-pill-more {
+  font-size: 10.5px;
+  color: #9B8660;
+  padding: 0 7px;
+  font-weight: 500;
+}
+
+/* Détail jour sélectionné */
+.cal-detail {
+  width: 300px;
+  flex-shrink: 0;
+  background: white;
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+}
+
+.cal-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #F0E8DF;
+}
+
+.cal-detail-titre {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A0E00;
+  text-transform: capitalize;
+}
+
+.cal-detail-close {
+  background: none; border: none; cursor: pointer;
+  color: #B8A898; padding: 4px; display: flex;
+}
+.cal-detail-close:hover { color: #2C1A0A; }
+
+.cal-detail-list { display: flex; flex-direction: column; gap: 8px; }
+
+.cal-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #F8F4ED;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.cal-detail-row:hover { background: #FFF0E0; }
+
+.cal-detail-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.cal-detail-nom { font-size: 13.5px; font-weight: 500; color: #1A0E00; }
+.cal-detail-heure { font-size: 12px; color: #9B8660; }

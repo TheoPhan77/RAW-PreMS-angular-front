@@ -1,320 +1,378 @@
-<div class="dashboard-layout">
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <rect x="8" y="1" width="4" height="18" rx="2" fill="white"/>
-          <rect x="1" y="8" width="18" height="4" rx="2" fill="white"/>
-        </svg>
-      </div>
-      <span>MaternaCare</span>
-    </div>
-    <nav class="sidebar-nav">
-      <a class="nav-item" routerLink="/dashboard">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
-        Tableau de bord
-      </a>
-      <a class="nav-item active" routerLink="/patientes">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Patientes
-      </a>
-      <a class="nav-item" routerLink="/patientes">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Visites
-      </a>
-      <a class="nav-item" routerLink="/kit">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M2 5h12M3 2h10c1 0 1.5.5 1.5 1.5v9c0 1-.5 1.5-1.5 1.5H3c-1 0-1.5-.5-1.5-1.5v-9C1.5 2.5 2 2 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
-        </svg>
-        Kit
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="medecin-info" *ngIf="medecin">
-        <div class="avatar">{{ medecin.nom.charAt(0).toUpperCase() }}</div>
-        <div class="medecin-details">
-          <span class="medecin-nom">Dr. {{ medecin.nom }}</span>
-          <span class="medecin-id">{{ medecin.identifiant }}</span>
-        </div>
-      </div>
-      <button class="btn-logout" (click)="logout()">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Déconnexion
-      </button>
-    </div>
-  </aside>
+<div class="app-layout">
+
+  <app-sidebar></app-sidebar>
 
   <main class="main-content">
 
-    <!-- Header -->
-    <div class="page-header">
+    <!-- Top bar -->
+    <div class="topbar">
       <div>
         <button class="back-btn" (click)="retour()">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
           Retour au dossier
         </button>
-        <h1>Arbre généalogique</h1>
-        <p *ngIf="patiente">{{ patiente.nomComplet }}</p>
+        <h1 class="page-title">Antécédents familiaux</h1>
+        <p class="page-subtitle" *ngIf="patiente">{{ patiente.nomComplet }}</p>
       </div>
       <button class="btn-primary" (click)="showFormMembre = !showFormMembre">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
         Ajouter un membre
       </button>
     </div>
 
-    <!-- Indicateur de chargement -->
-    <div class="loading-overlay" *ngIf="loading">
+    <!-- Erreur -->
+    <div class="error-banner" *ngIf="errorMessage">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 4v3M7 9.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      {{ errorMessage }}
+      <button class="btn-close-error" (click)="errorMessage = ''">✕</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
       <div class="spinner"></div>
+      <span>Chargement...</span>
     </div>
 
-    <!-- Formulaire ajout membre -->
-    <div class="form-card" *ngIf="showFormMembre">
-      <h3>Nouveau membre de la famille</h3>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label>Nom(s) et prénom(s) *</label>
-          <input type="text" [(ngModel)]="nouveauMembre.nom" name="nom"
-            placeholder="ex: Aminata Traoré"/>
-        </div>
-        <div class="form-group">
-          <label>Lien de parenté *</label>
-          <select [(ngModel)]="nouveauMembre.lienParente" name="lien">
-            <option value="">Choisir...</option>
-            <option *ngFor="let lien of liensParente" [value]="lien">{{ lien }}</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Côté</label>
-          <select [(ngModel)]="nouveauMembre.cote" name="cote">
-            <option value="MATERNEL">Maternel</option>
-            <option value="PATERNEL">Paternel</option>
-            <option value="CONJOINT">Conjoint(e)</option>
-            <option value="AUTRE">Autre</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-actions">
-        <button class="btn-secondary" (click)="showFormMembre = false">Annuler</button>
-        <button class="btn-primary" (click)="ajouterMembre()"
-          [disabled]="!nouveauMembre.nom || !nouveauMembre.lienParente">
-          Ajouter
-        </button>
-      </div>
-    </div>
+    <div *ngIf="!loading">
 
-    <!-- Arbre + Détail côte à côte -->
-    <div class="arbre-layout">
-
-      <!-- Résumé des maladies graves -->
-      <div class="maladies-graves-section" *ngIf="membres.length > 0">
-        <div class="maladies-header">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L15.09 8.26H22L17.45 12.74L19.54 19L12 15.27L4.46 19L6.55 12.74L2 8.26H8.91L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-          </svg>
-          <h3>Maladies importantes identifiées</h3>
-        </div>
-
-        <div class="maladies-liste" *ngIf="maladiesGraves.length > 0">
-          <div class="maladie-item" *ngFor="let maladie of maladiesGraves">
-            <div class="maladie-badge grave">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L15.09 8.26H22L17.45 12.74L19.54 19L12 15.27L4.46 19L6.55 12.74L2 8.26H8.91L12 2Z"/>
-              </svg>
-            </div>
-            <div class="maladie-texte">
-              <strong>{{ maladie.nom }}</strong>
-              <small>{{ maladie.membre }}</small>
-            </div>
+      <!-- Formulaire ajout membre -->
+      <div class="form-card" *ngIf="showFormMembre">
+        <h3 class="form-card-title">Nouveau membre de la famille</h3>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Nom(s) et prénom(s) *</label>
+            <input type="text" [(ngModel)]="nouveauMembre.nom" name="nom" placeholder="ex: Aminata Traoré"/>
+          </div>
+          <div class="form-group">
+            <label>Lien de parenté *</label>
+            <select [(ngModel)]="nouveauMembre.lienParente" name="lien">
+              <option value="">Choisir...</option>
+              <optgroup *ngFor="let groupe of liensParenteGroupes" [label]="groupe.groupe">
+                <option *ngFor="let lien of groupe.liens" [value]="lien">{{ lien }}</option>
+              </optgroup>
+            </select>
           </div>
         </div>
-
-        <div class="empty-ressource" *ngIf="maladiesGraves.length === 0">
-          <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
-            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
-            <path d="M24 16v8M20 24h8" stroke="currentColor" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
-          </svg>
-          <p>Aucune maladie grave identifiée dans la famille</p>
-        </div>
-      </div>
-
-      <!-- Arbre généalogique -->
-      <div class="arbre-container">
-
-        <!-- Patiente au centre -->
-        <div class="patiente-node-wrapper">
-          <div class="patiente-node">
-            <div class="node-avatar patient-avatar">
-              {{ patiente ? patiente.nomComplet.charAt(0) : '?' }}
-            </div>
-            <div class="node-name">{{ patiente?.nomComplet }}</div>
-            <div class="node-label">Patiente</div>
-          </div>
-        </div>
-
-        <!-- État vide -->
-        <div class="empty-tree" *ngIf="membres.length === 0">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <circle cx="24" cy="12" r="7" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="8" cy="36" r="5" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="40" cy="36" r="5" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M24 19v6M24 25l-16 6M24 25l16 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <p>Aucun membre ajouté.<br/>Cliquez sur "Ajouter un membre" pour commencer.</p>
-        </div>
-
-        <!-- Côté Maternel -->
-        <div class="cote-section" *ngIf="cotesMaternel.length > 0">
-          <div class="cote-label maternel">Côté maternel</div>
-          <div class="membres-grid">
-            <div class="membre-node"
-              *ngFor="let m of cotesMaternel"
-              [class.selected]="membreDetail?.id === m.id"
-              (click)="ouvrirDetail(m)">
-              <div class="node-avatar maternel-avatar">
-                {{ m.prenom.charAt(0).toUpperCase() }}
-              </div>
-              <div class="node-info">
-                <span class="node-name">{{ m.prenom }} {{ m.nom }}</span>
-                <span class="node-lien">{{ m.lienParente }}</span>
-                <div class="risque-dots" *ngIf="m.risquesBiologiques.length > 0">
-                  <span class="risque-dot"
-                    *ngFor="let r of m.risquesBiologiques"
-                    [ngClass]="getBadgeGravite(r.gravite)"
-                    [title]="r.nom">
-                  </span>
-                </div>
-              </div>
-              <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)" title="Supprimer">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Côté Paternel -->
-        <div class="cote-section" *ngIf="cotesPaternel.length > 0">
-          <div class="cote-label paternel">Côté paternel</div>
-          <div class="membres-grid">
-            <div class="membre-node"
-              *ngFor="let m of cotesPaternel"
-              [class.selected]="membreDetail?.id === m.id"
-              (click)="ouvrirDetail(m)">
-              <div class="node-avatar paternel-avatar">
-                {{ m.prenom.charAt(0).toUpperCase() }}
-              </div>
-              <div class="node-info">
-                <span class="node-name">{{ m.prenom }} {{ m.nom }}</span>
-                <span class="node-lien">{{ m.lienParente }}</span>
-                <div class="risque-dots" *ngIf="m.risquesBiologiques.length > 0">
-                  <span class="risque-dot"
-                    *ngFor="let r of m.risquesBiologiques"
-                    [ngClass]="getBadgeGravite(r.gravite)"
-                    [title]="r.nom">
-                  </span>
-                </div>
-              </div>
-              <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)" title="Supprimer">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Conjoint -->
-        <div class="cote-section" *ngIf="cotesConjoint.length > 0">
-          <div class="cote-label conjoint">Conjoint(e)</div>
-          <div class="membres-grid">
-            <div class="membre-node"
-              *ngFor="let m of cotesConjoint"
-              [class.selected]="membreDetail?.id === m.id"
-              (click)="ouvrirDetail(m)">
-              <div class="node-avatar conjoint-avatar">
-                {{ m.prenom.charAt(0).toUpperCase() }}
-              </div>
-              <div class="node-info">
-                <span class="node-name">{{ m.prenom }} {{ m.nom }}</span>
-                <span class="node-lien">{{ m.lienParente }}</span>
-              </div>
-              <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Panel de détail d'un membre -->
-      <div class="detail-panel" *ngIf="membreDetail">
-        <div class="detail-header">
-          <div class="detail-avatar" [ngClass]="'avatar-' + membreDetail.cote.toLowerCase()">
-            {{ membreDetail.prenom.charAt(0).toUpperCase() }}
-          </div>
-          <div>
-            <h3>{{ membreDetail.prenom }} {{ membreDetail.nom }}</h3>
-            <span class="detail-lien">{{ membreDetail.lienParente }}</span>
-          </div>
-          <button class="btn-close" (click)="membreDetail = null">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="form-actions">
+          <button class="btn-ghost" (click)="showFormMembre = false">Annuler</button>
+          <button class="btn-primary" (click)="ajouterMembre()"
+            [disabled]="!nouveauMembre.nom || !nouveauMembre.lienParente">
+            Ajouter
           </button>
         </div>
+      </div>
 
-        <div class="detail-section">
-          <div class="detail-section-header">
-            <span>Risques biologiques</span>
-            <button class="btn-add-risque" (click)="ouvrirFormRisque(membreDetail)">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              Ajouter
+      <!-- ══ Analyse des risques héréditaires ══ -->
+      <div class="analyse-card" *ngIf="membres.length > 0">
+        <div class="analyse-card-header" (click)="showAnalyse = !showAnalyse">
+          <div class="analyse-title">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 18a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M15 11l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Analyse des risques héréditaires</span>
+            <span class="analyse-count" *ngIf="risquesHereditaires.length > 0">
+              {{ risquesHereditaires.length }} maladie(s) analysée(s)
+            </span>
+          </div>
+          <svg class="chevron" [class.open]="showAnalyse" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="analyse-body" *ngIf="showAnalyse">
+
+          <!-- Aucun risque enregistré -->
+          <div class="analyse-empty" *ngIf="risquesHereditaires.length === 0">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+              <path d="M16 10v6M16 19v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+            <p>Aucun risque biologique enregistré pour les membres de la famille.<br/>
+               Ajoutez des risques en cliquant sur un membre.</p>
+          </div>
+
+          <!-- Liste des risques calculés -->
+          <div class="risque-hereditaire-list" *ngIf="risquesHereditaires.length > 0">
+            <div class="risque-hereditaire-item" *ngFor="let r of risquesHereditaires"
+                 [ngClass]="getNiveauClass(r.niveau)">
+              <div class="rh-header">
+                <div class="rh-title">
+                  <span class="rh-niveau-badge" [ngClass]="getNiveauClass(r.niveau)">
+                    {{ r.niveau === 'ELEVE' ? 'Risque élevé' : r.niveau === 'MODERE' ? 'Risque modéré' : 'Risque faible' }}
+                  </span>
+                  <strong class="rh-nom">{{ r.maladie }}</strong>
+                </div>
+                <span class="tx-badge" [ngClass]="getTransmissionClass(r.transmission)">
+                  {{ r.transmissionLabel }}
+                </span>
+              </div>
+
+              <div class="rh-membres">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="6" cy="3.5" r="2" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M1 10.5c0-2.5 2.2-4 5-4s5 1.5 5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                <span *ngFor="let m of r.membresAtteints; let last = last">
+                  {{ m.lien }}<span *ngIf="!last">, </span>
+                </span>
+              </div>
+
+              <p class="rh-explication">{{ r.explication }}</p>
+
+              <div class="rh-recommandation" *ngIf="r.niveau !== 'FAIBLE'">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M6 4v2.5M6 8v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                {{ r.recommandation }}
+              </div>
+            </div>
+          </div>
+
+          <p class="analyse-disclaimer">
+            Ces estimations sont indicatives et basées sur les données familiales saisies.
+            Elles ne remplacent pas une consultation en génétique médicale.
+          </p>
+        </div>
+      </div>
+
+      <!-- Backdrop drawer -->
+      <div class="drawer-backdrop" *ngIf="membreDetail" (click)="membreDetail = null"></div>
+
+      <!-- ══ Arbre ══ -->
+      <div class="arbre-layout">
+
+        <div class="arbre-container">
+
+          <!-- Patiente -->
+          <div class="patiente-node-wrapper">
+            <div class="patiente-node">
+              <div class="node-avatar patient-avatar">
+                {{ patiente ? patiente.nomComplet.charAt(0) : '?' }}
+              </div>
+              <div class="node-name">{{ patiente?.nomComplet }}</div>
+              <div class="node-label">PATIENTE</div>
+            </div>
+          </div>
+
+          <!-- État vide -->
+          <div class="empty-tree" *ngIf="membres.length === 0">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="12" r="7" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="8" cy="36" r="5" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="40" cy="36" r="5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M24 19v6M24 25l-16 6M24 25l16 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p>Aucun membre ajouté.<br/>Cliquez sur "Ajouter un membre" pour commencer.</p>
+          </div>
+
+          <!-- Grille des sections familiales -->
+          <div class="cotes-grid" *ngIf="membres.length > 0">
+
+            <!-- Côté Maternel -->
+            <div class="cote-section" *ngIf="cotesMaternel.length > 0">
+              <div class="cote-label maternel">Côté maternel</div>
+              <div class="membres-grid">
+                <div class="membre-node" *ngFor="let m of cotesMaternel"
+                  [class.selected]="membreDetail?.id === m.id" (click)="ouvrirDetail(m)">
+                  <div class="node-avatar maternel-avatar">{{ (m.nom || m.prenom).charAt(0).toUpperCase() }}</div>
+                  <div class="node-info">
+                    <span class="node-name">{{ m.nom }}</span>
+                    <span class="node-lien">{{ m.lienParente }}</span>
+                    <div class="risque-dots" *ngIf="m.risquesBiologiques.length > 0">
+                      <span class="risque-dot" *ngFor="let r of m.risquesBiologiques"
+                        [ngClass]="getBadgeGravite(r.gravite)" [title]="r.nom"></span>
+                    </div>
+                  </div>
+                  <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Côté Paternel -->
+            <div class="cote-section" *ngIf="cotesPaternel.length > 0">
+              <div class="cote-label paternel">Côté paternel</div>
+              <div class="membres-grid">
+                <div class="membre-node" *ngFor="let m of cotesPaternel"
+                  [class.selected]="membreDetail?.id === m.id" (click)="ouvrirDetail(m)">
+                  <div class="node-avatar paternel-avatar">{{ (m.nom || m.prenom).charAt(0).toUpperCase() }}</div>
+                  <div class="node-info">
+                    <span class="node-name">{{ m.nom }}</span>
+                    <span class="node-lien">{{ m.lienParente }}</span>
+                    <div class="risque-dots" *ngIf="m.risquesBiologiques.length > 0">
+                      <span class="risque-dot" *ngFor="let r of m.risquesBiologiques"
+                        [ngClass]="getBadgeGravite(r.gravite)" [title]="r.nom"></span>
+                    </div>
+                  </div>
+                  <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fratrie & Enfants -->
+            <div class="cote-section" *ngIf="cotesAutre.length > 0">
+              <div class="cote-label autre">Fratrie & enfants</div>
+              <div class="membres-grid">
+                <div class="membre-node" *ngFor="let m of cotesAutre"
+                  [class.selected]="membreDetail?.id === m.id" (click)="ouvrirDetail(m)">
+                  <div class="node-avatar autre-avatar">{{ (m.nom || m.prenom).charAt(0).toUpperCase() }}</div>
+                  <div class="node-info">
+                    <span class="node-name">{{ m.nom }}</span>
+                    <span class="node-lien">{{ m.lienParente }}</span>
+                    <div class="risque-dots" *ngIf="m.risquesBiologiques.length > 0">
+                      <span class="risque-dot" *ngFor="let r of m.risquesBiologiques"
+                        [ngClass]="getBadgeGravite(r.gravite)" [title]="r.nom"></span>
+                    </div>
+                  </div>
+                  <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conjoint -->
+            <div class="cote-section" *ngIf="cotesConjoint.length > 0">
+              <div class="cote-label conjoint">Conjoint(e)</div>
+              <div class="membres-grid">
+                <div class="membre-node" *ngFor="let m of cotesConjoint"
+                  [class.selected]="membreDetail?.id === m.id" (click)="ouvrirDetail(m)">
+                  <div class="node-avatar conjoint-avatar">{{ (m.nom || m.prenom).charAt(0).toUpperCase() }}</div>
+                  <div class="node-info">
+                    <span class="node-name">{{ m.nom }}</span>
+                    <span class="node-lien">{{ m.lienParente }}</span>
+                  </div>
+                  <button class="btn-delete-node" (click)="$event.stopPropagation(); supprimerMembre(m.id)">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div><!-- fin arbre-layout -->
+
+      <!-- Panel détail membre (drawer fixe) -->
+      <div class="detail-panel" *ngIf="membreDetail">
+          <div class="detail-header">
+            <div class="detail-avatar" [ngClass]="'avatar-' + membreDetail.cote.toLowerCase()">
+              {{ (membreDetail.nom || membreDetail.prenom).charAt(0).toUpperCase() }}
+            </div>
+            <div>
+              <h3 class="detail-nom">{{ membreDetail.nom }}</h3>
+              <span class="detail-lien">{{ membreDetail.lienParente }}</span>
+            </div>
+            <button class="btn-close" (click)="membreDetail = null">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
             </button>
           </div>
 
-          <div class="empty-risques" *ngIf="membreDetail.risquesBiologiques.length === 0">
-            Aucun risque enregistré.
-          </div>
-
-          <div class="risques-list">
-            <div class="risque-item" *ngFor="let r of membreDetail.risquesBiologiques">
-              <span class="risque-badge" [ngClass]="getBadgeGravite(r.gravite)">
-                {{ r.gravite === 'ELEVE' ? 'Élevé' : r.gravite === 'MODERE' ? 'Modéré' : 'Faible' }}
-              </span>
-              <span class="risque-nom">{{ r.nom }}</span>
-              <button class="btn-delete-risque" (click)="supprimerRisque(membreDetail!.id, r.id)">
-                <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <div class="detail-section">
+            <div class="detail-section-header">
+              <span>Risques biologiques</span>
+              <button class="btn-add-risque" (click)="ouvrirFormRisque(membreDetail)">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                  <path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Ajouter
               </button>
             </div>
-          </div>
 
-          <!-- Formulaire ajout risque -->
-          <div class="form-risque" *ngIf="showFormRisque">
-            <div class="form-group">
-              <label>Risque</label>
-              <select [(ngModel)]="nouveauRisque.nom" name="risqueNom">
-                <option value="">Choisir...</option>
-                <option *ngFor="let r of risquesCommuns" [value]="r">{{ r }}</option>
-              </select>
+            <p class="empty-risques" *ngIf="membreDetail.risquesBiologiques.length === 0">
+              Aucun risque enregistré.
+            </p>
+
+            <div class="risques-list">
+              <div class="risque-item" *ngFor="let r of membreDetail.risquesBiologiques">
+                <div class="risque-item-main">
+                  <span class="risque-badge" [ngClass]="getBadgeGravite(r.gravite)">
+                    {{ r.gravite === 'ELEVE' ? 'Élevé' : r.gravite === 'MODERE' ? 'Modéré' : 'Faible' }}
+                  </span>
+                  <span class="risque-nom">{{ r.nom }}</span>
+                </div>
+                <div class="risque-item-footer" *ngIf="r.modeTransmission">
+                  <span class="tx-badge-sm" [ngClass]="getTransmissionClass(r.modeTransmission)">
+                    {{ modeTransmissionLabels[r.modeTransmission] }}
+                  </span>
+                </div>
+                <button class="btn-delete-risque" (click)="supprimerRisque(membreDetail!.id, r.id)">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                    <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
             </div>
-            <div class="form-group" *ngIf="nouveauRisque.nom === 'Autre'">
-              <label>Préciser</label>
-              <input type="text" [(ngModel)]="autreRisque" name="autreRisque" placeholder="Nom du risque"/>
-            </div>
-            <div class="form-group">
-              <label>Gravité</label>
-              <select [(ngModel)]="nouveauRisque.gravite" name="gravite">
-                <option value="FAIBLE">Faible</option>
-                <option value="MODERE">Modéré</option>
-                <option value="ELEVE">Élevé</option>
-              </select>
-            </div>
-            <div class="form-actions-sm">
-              <button class="btn-secondary-sm" (click)="showFormRisque = false">Annuler</button>
-              <button class="btn-primary-sm" (click)="ajouterRisque()"
-                [disabled]="!nouveauRisque.nom">Ajouter</button>
+
+            <!-- Formulaire ajout risque -->
+            <div class="form-risque" *ngIf="showFormRisque">
+              <div class="form-group">
+                <label>Maladie</label>
+                <select [(ngModel)]="nouveauRisque.nom" name="risqueNom" (change)="onMaladieChange()">
+                  <option value="">Choisir...</option>
+                  <optgroup *ngFor="let groupe of risquesParGroupe" [label]="groupe.groupe">
+                    <option *ngFor="let nom of groupe.noms" [value]="nom">{{ nom }}</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="nouveauRisque.nom === 'Autre'">
+                <label>Préciser</label>
+                <input type="text" [(ngModel)]="autreRisque" name="autreRisque" placeholder="Nom de la maladie"/>
+              </div>
+
+              <!-- Mode de transmission auto-détecté -->
+              <div class="tx-autodetect" *ngIf="modeTransmissionAutoDetecte">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Mode de transmission : <strong>{{ modeTransmissionAutoDetecte }}</strong>
+              </div>
+              <!-- Mode de transmission manuel (si maladie inconnue) -->
+              <div class="form-group" *ngIf="nouveauRisque.nom === 'Autre' || !modeTransmissionAutoDetecte">
+                <label>Mode de transmission</label>
+                <select [(ngModel)]="nouveauRisque.modeTransmission" name="modeTransmission">
+                  <option [value]="undefined">Non précisé</option>
+                  <option value="DOMINANT">Autosomique dominant</option>
+                  <option value="RECESSIF">Autosomique récessif</option>
+                  <option value="X_LIE">Lié à l'X</option>
+                  <option value="MULTIFACTORIEL">Multifactoriel</option>
+                  <option value="CHROMOSOMIQUE">Chromosomique</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Gravité chez ce membre</label>
+                <select [(ngModel)]="nouveauRisque.gravite" name="gravite">
+                  <option value="FAIBLE">Faible</option>
+                  <option value="MODERE">Modéré</option>
+                  <option value="ELEVE">Élevé / Confirmé</option>
+                </select>
+              </div>
+              <div class="form-actions-sm">
+                <button class="btn-ghost-sm" (click)="showFormRisque = false">Annuler</button>
+                <button class="btn-primary-sm" (click)="ajouterRisque()" [disabled]="!nouveauRisque.nom">Ajouter</button>
+              </div>
             </div>
           </div>
         </div>
+
       </div>
 
-    </div>
   </main>
 </div>

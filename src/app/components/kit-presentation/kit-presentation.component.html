@@ -1,7 +1,6 @@
 <div class="dashboard-layout">
   <app-sidebar></app-sidebar>
 
-  <!-- Main Content -->
   <main class="main-content">
     <header class="page-header">
       <div>
@@ -10,93 +9,53 @@
       </div>
     </header>
 
+    <!-- Onglets -->
+    <div class="tabs">
+      <button class="tab-btn" [class.active]="activeTab === 'presentation'" (click)="activeTab = 'presentation'">
+        Présentation du Kit
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'manuel'" (click)="activeTab = 'manuel'">
+        Manuel d'utilisation
+      </button>
+    </div>
+
     <div class="content-container">
-      <!-- Kit Presentation Section -->
-      <section class="kit-presentation-section">
+
+      <!-- Onglet 1 : Présentation -->
+      <div *ngIf="activeTab === 'presentation'" class="kit-presentation-section">
         <div class="kit-info">
           <h2>À propos du Kit MaternaCare</h2>
-          <p>
-            MaternaCare est une solution complète de suivi des patientes enceintes. 
-            Notre kit intégré permet aux professionnels de la santé de gérer efficacement 
-            les dossiers médicaux, suivre les visites prénatales et enregistrer les données 
-            importantes pour la grossesse.
-          </p>
+          <p>MaternaCare est une solution complète de suivi des patientes enceintes. Notre kit intégré permet aux professionnels de la santé de gérer efficacement les dossiers médicaux, suivre les visites prénatales et enregistrer les données importantes pour la grossesse.</p>
 
           <h3>Fonctionnalités principales :</h3>
           <ul class="features-list">
-            <li>
-              <span class="feature-icon">👤</span>
-              <div>
-                <strong>Gestion des Patientes</strong>
-                <p>Enregistrez et gérez les informations complètes de vos patientes enceintes</p>
-              </div>
-            </li>
-            <li>
-              <span class="feature-icon">📋</span>
-              <div>
-                <strong>Suivi des Visites</strong>
-                <p>Documentez chaque visite médicale avec tous les détails cliniques pertinents</p>
-              </div>
-            </li>
-            <li>
-              <span class="feature-icon">👨‍👩‍👧‍👦</span>
-              <div>
-                <strong>Arbre Généalogique</strong>
-                <p>Visualisez l'historique familial de vos patientes pour un meilleur suivi</p>
-              </div>
-            </li>
-            <li>
-              <span class="feature-icon">📊</span>
-              <div>
-                <strong>Dashboard Intuitif</strong>
-                <p>Accédez rapidement à un aperçu complet des patientes et de leur suivi</p>
-              </div>
-            </li>
-            <li>
-              <span class="feature-icon">🔒</span>
-              <div>
-                <strong>Sécurité Renforcée</strong>
-                <p>Tous les données sont protégées et conformes aux normes médicales</p>
-              </div>
-            </li>
-            <li>
-              <span class="feature-icon">📱</span>
-              <div>
-                <strong>Interface Responsive</strong>
-                <p>Utilisable sur tous les appareils pour une meilleure accessibilité</p>
-              </div>
-            </li>
+            <li><span class="feature-icon">👤</span><div><strong>Gestion des Patientes</strong><p>Enregistrez et gérez les informations complètes de vos patientes enceintes</p></div></li>
+            <li><span class="feature-icon">📋</span><div><strong>Suivi des Visites</strong><p>Documentez chaque visite médicale avec tous les détails cliniques pertinents</p></div></li>
+            <li><span class="feature-icon">👨‍👩‍👧‍👦</span><div><strong>Antécédents familiaux</strong><p>Analysez l'historique familial et identifiez les risques héréditaires</p></div></li>
+            <li><span class="feature-icon">📊</span><div><strong>Dashboard Intuitif</strong><p>Accédez rapidement à un aperçu complet des patientes et de leur suivi</p></div></li>
+            <li><span class="feature-icon">🔒</span><div><strong>Sécurité Renforcée</strong><p>Tous les données sont protégées et conformes aux normes médicales</p></div></li>
           </ul>
         </div>
 
-        <!-- Video Section -->
-        <div class="video-section">
+        <div class="video-section card">
           <h2>Tutoriel d'utilisation</h2>
-          <p>Regardez cette vidéo pour apprendre comment utiliser MaternaCare :</p>
-          
           <div class="video-container">
-            <iframe 
-              class="youtube-video"
-              [src]="youtubeVideoUrl" 
-              title="MaternaCare Kit Presentation"
-              frameborder="0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-              allowfullscreen>
-            </iframe>
-          </div>
-
-          <div class="video-tips">
-            <h3>💡 Conseils d'utilisation :</h3>
-            <ul>
-              <li>Créez d'abord un profil pour chaque patiente</li>
-              <li>Documentez les visites régulièrement</li>
-              <li>Utilisez l'arbre généalogique pour noter les antécédents familiaux</li>
-              <li>Consultez le dashboard pour un suivi global</li>
-              <li>Gardez à jour toutes les informations de contact</li>
-            </ul>
+            <iframe class="youtube-video" [src]="youtubeVideoUrl" title="MaternaCare Kit Presentation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
         </div>
-      </section>
+      </div>
+
+      <!-- Onglet 2 : Manuel PDF -->
+      <div *ngIf="activeTab === 'manuel'" class="manuel-tab">
+        <div class="manuel-section">
+          <h2>Manuel d'utilisation</h2>
+          <p>Guide complet du kit de suivi périnatal — glucomètre, thermomètre, tensiomètre, tests et stéthoscope connecté.</p>
+          <div class="pdf-container">
+            <embed [src]="pdfUrl" type="application/pdf" width="100%" height="100%"/>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 </div>

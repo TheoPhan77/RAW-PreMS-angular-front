@@ -17,216 +17,336 @@
           <p class="subtitle" *ngIf="patiente">{{ patiente.nomComplet }}</p>
         </div>
         <button class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+            <path d="M2 12h10M7 2v7M4 6l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           <span *ngIf="!isSaving">Sauvegarder</span>
           <span *ngIf="isSaving" class="spinner-sm"></span>
         </button>
       </div>
 
-      <div class="success-banner" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="success-banner" *ngIf="successMessage">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7l3.5 3.5L12 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        {{ successMessage }}
+      </div>
 
       <div class="sections-nav">
         <button [class.active]="section === 'identification'" (click)="section = 'identification'">1. Identification</button>
         <button [class.active]="section === 'antecedents'"   (click)="section = 'antecedents'">2. Antécédents</button>
       </div>
 
-      <!-- ===================== SECTION 1 : Identification ===================== -->
-      <div class="form-card" *ngIf="section === 'identification'">
-        <h2>Informations démographiques</h2>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Lieu de résidence</label>
-            <input type="text" [(ngModel)]="q.lieuResidence" placeholder="Village / Quartier"/>
+      <!-- ══ SECTION 1 : Identification ══ -->
+      <ng-container *ngIf="section === 'identification'">
+
+        <!-- Informations démographiques -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-icon icon-blue">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h2>Informations démographiques</h2>
           </div>
-          <div class="form-group">
-            <label>Personne pouvant transporter</label>
-            <input type="text" [(ngModel)]="q.personneTransport" placeholder="Nom et contact"/>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Lieu de résidence</label>
+              <input type="text" [(ngModel)]="q.lieuResidence" placeholder="Village / Quartier"/>
+            </div>
+            <div class="form-group">
+              <label>Milieu de vie</label>
+              <select [(ngModel)]="q.milieuVie">
+                <option value="">Choisir...</option>
+                <option value="URBAIN">Urbain</option>
+                <option value="RURAL">Rural</option>
+                <option value="PRECAIRE">Précaire / Zone de conflit</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Situation maritale</label>
+              <select [(ngModel)]="q.coupleStable">
+                <option [ngValue]="null">Non renseigné</option>
+                <option [ngValue]="true">Couple stable</option>
+                <option [ngValue]="false">Couple instable / seule</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Lieu prévu d'accouchement</label>
-            <select [(ngModel)]="q.lieuPrevuAccouchement">
-              <option value="">Choisir...</option>
-              <option value="MATERNITE">Maternité</option>
-              <option value="DOMICILE">Domicile</option>
-              <option value="CSPS">CSPS</option>
-              <option value="HOPITAL">Hôpital</option>
-            </select>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Âge</label>
+              <input type="number" [(ngModel)]="q.age" min="10" max="60"/>
+            </div>
+            <div class="form-group">
+              <label>Poids (kg)</label>
+              <input type="number" [(ngModel)]="q.poids" step="0.1"/>
+            </div>
+            <div class="form-group">
+              <label>Taille (cm)</label>
+              <input type="number" [(ngModel)]="q.taille" step="0.5"/>
+            </div>
           </div>
-        </div>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Âge de la patiente</label>
-            <input type="number" [(ngModel)]="q.age" min="10" max="60"/>
-          </div>
-          <div class="form-group">
-            <label>Poids (kg)</label>
-            <input type="number" [(ngModel)]="q.poids" step="0.1"/>
-          </div>
-          <div class="form-group">
-            <label>Taille (cm)</label>
-            <input type="number" [(ngModel)]="q.taille" step="0.5"/>
-          </div>
-        </div>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Milieu de vie</label>
-            <select [(ngModel)]="q.milieuVie">
-              <option value="">Choisir...</option>
-              <option value="URBAIN">Urbain</option>
-              <option value="RURAL">Rural</option>
-              <option value="PRECAIRE">Précaire / Zone de conflit</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Situation maritale</label>
-            <select [(ngModel)]="q.coupleStable">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Couple stable</option>
-              <option [ngValue]="false">Couple instable / seule</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Allaitement prévu</label>
-            <select [(ngModel)]="q.allaitement">
-              <option value="">Choisir...</option>
-              <option value="NATUREL">Naturel</option>
-              <option value="ARTIFICIEL">Artificiel</option>
-              <option value="NON">Non</option>
-            </select>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Personne pouvant transporter</label>
+              <input type="text" [(ngModel)]="q.personneTransport" placeholder="Nom et contact"/>
+            </div>
+            <div class="form-group">
+              <label>Lieu prévu d'accouchement</label>
+              <select [(ngModel)]="q.lieuPrevuAccouchement">
+                <option value="">Choisir...</option>
+                <option value="MATERNITE">Maternité</option>
+                <option value="DOMICILE">Domicile</option>
+                <option value="CSPS">CSPS</option>
+                <option value="HOPITAL">Hôpital</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <h2>Groupe sanguin</h2>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>Groupe sanguin</label>
-            <select [(ngModel)]="q.groupeSanguinMere">
-              <option value="">—</option>
-              <option>A</option><option>B</option><option>AB</option><option>O</option>
-            </select>
+        <!-- Groupe sanguin + Fratrie côte à côte -->
+        <div class="two-col-cards">
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-red">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 2C8 2 3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 2 8 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2>Groupe sanguin</h2>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Groupe</label>
+                <select [(ngModel)]="q.groupeSanguinMere">
+                  <option value="">—</option>
+                  <option>A</option><option>B</option><option>AB</option><option>O</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Rhésus</label>
+                <select [(ngModel)]="q.rhesusMere">
+                  <option value="">—</option>
+                  <option value="POSITIF">Positif (+)</option>
+                  <option value="NEGATIF">Négatif (−)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Allaitement prévu</label>
+              <select [(ngModel)]="q.allaitement">
+                <option value="">Choisir...</option>
+                <option value="NATUREL">Naturel</option>
+                <option value="ARTIFICIEL">Artificiel</option>
+                <option value="NON">Non</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Rhésus</label>
-            <select [(ngModel)]="q.rhesusMere">
-              <option value="">—</option>
-              <option value="POSITIF">Positif (+)</option>
-              <option value="NEGATIF">Négatif (−)</option>
-            </select>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-green">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <circle cx="5" cy="4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="11" cy="4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M1 13c0-2.5 1.8-4 4-4M9 13c0-2.5 1.8-4 4-4M6 13c0-2.5 1.3-4 3-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h2>Fratrie</h2>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Enfants total</label>
+                <input type="number" [(ngModel)]="q.nbEnfantsTotal" min="0"/>
+              </div>
+              <div class="form-group">
+                <label>Enfants décédés</label>
+                <input type="number" [(ngModel)]="q.nbEnfantsDecedes" min="0"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Causes des décès</label>
+              <input type="text" [(ngModel)]="q.causesDeces" placeholder="Si applicable"/>
+            </div>
+          </div>
+
+        </div>
+      </ng-container>
+
+      <!-- ══ SECTION 2 : Antécédents ══ -->
+      <ng-container *ngIf="section === 'antecedents'">
+
+        <!-- Antécédents médicaux -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-icon icon-orange">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path d="M8 2v4M8 10v4M2 8h4M10 8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <h2>Antécédents médicaux</h2>
+          </div>
+          <div class="checkbox-grid">
+            <span class="checkbox-item" *ngFor="let a of antecedentsMedicauxTous">
+              <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+                <input type="checkbox" [(ngModel)]="antMedSelec[a]"/> {{ a }}
+              </label>
+              <button class="btn-suppr-item" *ngIf="!antecedentsMedicauxRef.includes(a)"
+                (click)="supprimerAntMed(a)" title="Supprimer">✕</button>
+            </span>
+          </div>
+          <div class="ajouter-row">
+            <input type="text" [(ngModel)]="nouvelAntMed" placeholder="Autre antécédent médical..."
+              (keyup.enter)="ajouterAntMed()"/>
+            <button class="btn-ajouter" (click)="ajouterAntMed()" [disabled]="!nouvelAntMed.trim()">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Ajouter
+            </button>
           </div>
         </div>
 
-        <h2>Fratrie</h2>
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>Nombre d'enfants total</label>
-            <input type="number" [(ngModel)]="q.nbEnfantsTotal" min="0"/>
+        <!-- Antécédents obstétricaux -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-icon icon-purple">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <ellipse cx="8" cy="9" rx="5" ry="6" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 3V1M5 4L3.5 2.5M11 4l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h2>Antécédents obstétricaux</h2>
           </div>
-          <div class="form-group">
-            <label>Nombre d'enfants décédés</label>
-            <input type="number" [(ngModel)]="q.nbEnfantsDecedes" min="0"/>
+          <div class="checkbox-grid">
+            <span class="checkbox-item" *ngFor="let a of antecedentsObstetrTous">
+              <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+                <input type="checkbox" [(ngModel)]="antObsSelec[a]"/> {{ a }}
+              </label>
+              <button class="btn-suppr-item" *ngIf="!antecedentsObstetrRef.includes(a)"
+                (click)="supprimerAntObs(a)" title="Supprimer">✕</button>
+            </span>
           </div>
-          <div class="form-group">
-            <label>Causes des décès</label>
-            <input type="text" [(ngModel)]="q.causesDeces" placeholder="Si applicable"/>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===================== SECTION 2 : Antécédents ===================== -->
-      <div class="form-card" *ngIf="section === 'antecedents'">
-        <h2>Antécédents médicaux</h2>
-        <div class="checkbox-grid">
-          <span class="checkbox-item" *ngFor="let a of antecedentsMedicauxTous">
-            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
-              <input type="checkbox" [(ngModel)]="antMedSelec[a]"/> {{ a }}
-            </label>
-            <button class="btn-suppr-item" *ngIf="!antecedentsMedicauxRef.includes(a)"
-              (click)="supprimerAntMed(a)" title="Supprimer">✕</button>
-          </span>
-        </div>
-        <div class="ajouter-row">
-          <input type="text" [(ngModel)]="nouvelAntMed" placeholder="Autre antécédent médical..."
-            (keyup.enter)="ajouterAntMed()"/>
-          <button class="btn-ajouter" (click)="ajouterAntMed()" [disabled]="!nouvelAntMed.trim()">
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Ajouter
-          </button>
-        </div>
-
-        <h2>Antécédents obstétricaux</h2>
-        <div class="checkbox-grid">
-          <span class="checkbox-item" *ngFor="let a of antecedentsObstetrTous">
-            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
-              <input type="checkbox" [(ngModel)]="antObsSelec[a]"/> {{ a }}
-            </label>
-            <button class="btn-suppr-item" *ngIf="!antecedentsObstetrRef.includes(a)"
-              (click)="supprimerAntObs(a)" title="Supprimer">✕</button>
-          </span>
-        </div>
-        <div class="ajouter-row">
-          <input type="text" [(ngModel)]="nouvelAntObs" placeholder="Autre antécédent obstétrical..."
-            (keyup.enter)="ajouterAntObs()"/>
-          <button class="btn-ajouter" (click)="ajouterAntObs()" [disabled]="!nouvelAntObs.trim()">
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Ajouter
-          </button>
-        </div>
-
-        <h2>Antécédent psychiatrique</h2>
-        <div class="form-row-2">
-          <div class="form-group">
-            <select [(ngModel)]="q.antecedentPsychiatrique">
-              <option [ngValue]="null">Non renseigné</option>
-              <option [ngValue]="true">Oui</option>
-              <option [ngValue]="false">Non</option>
-            </select>
+          <div class="ajouter-row">
+            <input type="text" [(ngModel)]="nouvelAntObs" placeholder="Autre antécédent obstétrical..."
+              (keyup.enter)="ajouterAntObs()"/>
+            <button class="btn-ajouter" (click)="ajouterAntObs()" [disabled]="!nouvelAntObs.trim()">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Ajouter
+            </button>
           </div>
         </div>
-        <div class="form-group" *ngIf="q.antecedentPsychiatrique === true">
-          <label>Précisions</label>
-          <textarea [(ngModel)]="q.antecedentPsychiatriqueDesc" rows="3"
-            placeholder="Nature de l'antécédent, traitement suivi, état actuel..."></textarea>
+
+        <!-- Psychiatrique + Traitements côte à côte -->
+        <div class="two-col-cards">
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-teal">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M8 5v3.5M8 10.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h2>Antécédent psychiatrique</h2>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <select [(ngModel)]="q.antecedentPsychiatrique">
+                <option [ngValue]="null">Non renseigné</option>
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+            <div class="form-group" *ngIf="q.antecedentPsychiatrique === true">
+              <label>Précisions</label>
+              <textarea [(ngModel)]="q.antecedentPsychiatriqueDesc" rows="4"
+                placeholder="Nature de l'antécédent, traitement suivi, état actuel..."></textarea>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-orange">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <rect x="5" y="1" width="6" height="3" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M3 3h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h2>Traitements en cours</h2>
+            </div>
+            <div class="form-group">
+              <label>Un traitement par ligne</label>
+              <textarea rows="4" placeholder="Fer sulfate 200mg&#10;Acide folique 5mg..."
+                [ngModel]="(q.traitementsMedicaux || []).join('\n')"
+                (ngModelChange)="onTraitementsChange($event)"></textarea>
+            </div>
+          </div>
+
         </div>
 
-        <h2>Traitements médicaux en cours</h2>
-        <div class="form-group">
-          <label>Listez les traitements (un par ligne)</label>
-          <textarea rows="4" placeholder="Fer sulfate 200mg, Acide folique 5mg..."
-            [ngModel]="(q.traitementsMedicaux || []).join('\n')"
-            (ngModelChange)="onTraitementsChange($event)"></textarea>
-        </div>
+        <!-- Traitements à prendre + Addictions côte à côte -->
+        <div class="two-col-cards">
 
-        <h2>Traitements à prendre</h2>
-        <div class="form-group">
-          <textarea rows="4" placeholder="Fer sulfate 200mg, Acide folique 5mg..."
-            [(ngModel)]="q.traitementsAPrendre"></textarea>
-        </div>
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-green">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 2v12M3 7l5-5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2>Traitements à prendre</h2>
+            </div>
+            <div class="form-group">
+              <label>Prescriptions à suivre</label>
+              <textarea rows="5" placeholder="Fer sulfate 200mg&#10;Acide folique 5mg..."
+                [(ngModel)]="q.traitementsAPrendre"></textarea>
+            </div>
+          </div>
 
-        <h2>Addictions et mode de vie</h2>
-        <div class="checkbox-grid">
-          <span class="checkbox-item" *ngFor="let a of addictionsTous">
-            <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
-              <input type="checkbox" [(ngModel)]="addictionsSelec[a]"/> {{ a }}
-            </label>
-            <button class="btn-suppr-item" *ngIf="!['Alcool','Drogues','Mutilations génitales','Maltraitance'].includes(a)"
-              (click)="supprimerAddiction(a)" title="Supprimer">✕</button>
-          </span>
-        </div>
-        <div class="ajouter-row">
-          <input type="text" [(ngModel)]="nouvelleAddiction" placeholder="Autre addiction ou comportement à risque..."
-            (keyup.enter)="ajouterAddiction()"/>
-          <button class="btn-ajouter" (click)="ajouterAddiction()" [disabled]="!nouvelleAddiction.trim()">
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Ajouter
-          </button>
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-icon icon-red">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 2L10 6H14L11 9L12 13L8 11L4 13L5 9L2 6H6L8 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2>Addictions et mode de vie</h2>
+            </div>
+            <div class="checkbox-grid">
+              <span class="checkbox-item" *ngFor="let a of addictionsTous">
+                <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+                  <input type="checkbox" [(ngModel)]="addictionsSelec[a]"/> {{ a }}
+                </label>
+                <button class="btn-suppr-item" *ngIf="!['Alcool','Drogues','Mutilations génitales','Maltraitance'].includes(a)"
+                  (click)="supprimerAddiction(a)" title="Supprimer">✕</button>
+              </span>
+            </div>
+            <div class="ajouter-row">
+              <input type="text" [(ngModel)]="nouvelleAddiction" placeholder="Autre..."
+                (keyup.enter)="ajouterAddiction()"/>
+              <button class="btn-ajouter" (click)="ajouterAddiction()" [disabled]="!nouvelleAddiction.trim()">
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Ajouter
+              </button>
+            </div>
+          </div>
+
         </div>
 
         <div class="form-footer">
           <button class="btn-primary" (click)="sauvegarder()" [disabled]="isSaving">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <path d="M2 12h10M7 2v7M4 6l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span *ngIf="!isSaving">Sauvegarder le dossier</span>
             <span *ngIf="isSaving" class="spinner-sm"></span>
           </button>
         </div>
-      </div>
+
+      </ng-container>
 
     </div>
   </main>
