@@ -67,9 +67,11 @@ export class VisitesListComponent implements OnInit {
     }).subscribe({
       next: ({ visites, patientes }) => {
         patientes.forEach(p => this.nomsPatientes.set(p.id, p.nomComplet));
-        this.visites = visites.sort((a: any, b: any) =>
-          new Date(b.dateVisite).getTime() - new Date(a.dateVisite).getTime()
-        );
+        this.visites = visites
+          .map((v: any) => this.resoudreStatut(v))
+          .sort((a: any, b: any) =>
+            new Date(b.dateVisite).getTime() - new Date(a.dateVisite).getTime()
+          );
         this.visitesFiltrees = [...this.visites];
         this.isLoading = false;
       },
@@ -197,6 +199,14 @@ export class VisitesListComponent implements OnInit {
       case 'ANNULE': return 'statut-annule';
       default: return 'statut-default';
     }
+  }
+
+  private resoudreStatut(v: any): any {
+    if (v.statut?.toUpperCase() === 'PROGRAMME') {
+      const date = new Date(v.dateVisite || v.creeLe);
+      if (date < new Date()) return { ...v, statut: 'REALISE' };
+    }
+    return v;
   }
 
   getAvatarColor(patienteId: string): string {
