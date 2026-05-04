@@ -5,7 +5,7 @@ import { DocumentGrossesse } from '../models/document.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
-  private base = 'http://localhost:8080/patientes';
+  private base = '/api/patientes';
 
   constructor(private http: HttpClient) {}
 
