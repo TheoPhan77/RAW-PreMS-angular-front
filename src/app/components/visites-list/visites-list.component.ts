@@ -195,14 +195,15 @@ export class VisitesListComponent implements OnInit {
   getStatutClass(statut: string): string {
     switch (statut?.toUpperCase()) {
       case 'REALISE': case 'TERMINEE': return 'statut-realise';
-      case 'PROGRAMME': return 'statut-programme';
+      case 'PROGRAMME': case 'PROGRAMMEE': return 'statut-programme';
       case 'ANNULE': return 'statut-annule';
       default: return 'statut-default';
     }
   }
 
   private resoudreStatut(v: any): any {
-    if (v.statut?.toUpperCase() === 'PROGRAMME') {
+    const s = v.statut?.toUpperCase() ?? '';
+    if (s === 'PROGRAMME' || s === 'PROGRAMMEE') {
       const date = new Date(v.dateVisite || v.creeLe);
       if (date < new Date()) return { ...v, statut: 'REALISE' };
     }
