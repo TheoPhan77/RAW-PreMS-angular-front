@@ -28,6 +28,12 @@ export class EmpreinteComponent implements OnInit {
   isSaving = false;
   errorMessage = '';
 
+  // Mode vérification
+  modeVerification = false;
+  empreinteSelectionnee: EnrolementEmpreinte | null = null;
+  verificationEnCours = false;
+  verificationResultat: 'succes' | 'echec' | null = null;
+
   nouvelEnrolement: CreateEnrolementRequest = { idCapteur: '', idDoigt: 0 };
 
   constructor(
@@ -40,6 +46,7 @@ export class EmpreinteComponent implements OnInit {
   ngOnInit(): void {
     this.patienteId = this.route.snapshot.paramMap.get('id') || '';
     if (!this.patienteId) { this.isLoading = false; return; }
+    this.modeVerification = this.route.snapshot.queryParamMap.get('mode') === 'verify';
     this.charger();
   }
 
@@ -48,7 +55,11 @@ export class EmpreinteComponent implements OnInit {
       next: (p) => {
         this.patiente = p;
         this.empreinteService.getEmpreintesByPatiente(this.patienteId).subscribe({
-          next: (e) => { this.empreintes = e; this.isLoading = false; },
+          next: (e) => {
+            this.empreintes = e;
+            this.empreinteSelectionnee = e.length > 0 ? e[0] : null;
+            this.isLoading = false;
+          },
           error: () => { this.empreintes = []; this.isLoading = false; }
         });
       },
@@ -74,6 +85,7 @@ export class EmpreinteComponent implements OnInit {
     this.empreinteService.enroler(this.patienteId, this.nouvelEnrolement).subscribe({
       next: (e) => {
         this.empreintes = [...this.empreintes, e];
+        if (!this.empreinteSelectionnee) this.empreinteSelectionnee = e;
         this.showForm = false;
         this.isSaving = false;
       },
@@ -87,9 +99,28 @@ export class EmpreinteComponent implements OnInit {
   supprimer(e: EnrolementEmpreinte): void {
     if (!confirm(`Supprimer l'empreinte ${e.doigt?.libelle} ${e.doigt?.main} — ${e.capteur?.libelle} ?`)) return;
     this.empreinteService.supprimer(this.patienteId, e.id.idCapteur, e.id.idDoigt).subscribe({
-      next: () => this.empreintes = this.empreintes.filter(x => x !== e),
+      next: () => {
+        this.empreintes = this.empreintes.filter(x => x !== e);
+        if (this.empreinteSelectionnee === e) {
+          this.empreinteSelectionnee = this.empreintes[0] ?? null;
+        }
+      },
       error: () => this.errorMessage = 'Erreur lors de la suppression.'
     });
+  }
+
+  lancerVerification(): void {
+    if (!this.empreinteSelectionnee) return;
+    this.verificationEnCours = true;
+    this.verificationResultat = null;
+    setTimeout(() => {
+      this.verificationEnCours = false;
+      this.verificationResultat = 'succes';
+    }, 2000);
+  }
+
+  reinitialiserVerification(): void {
+    this.verificationResultat = null;
   }
 
   getDoigtLabel(d: Doigt | undefined): string {

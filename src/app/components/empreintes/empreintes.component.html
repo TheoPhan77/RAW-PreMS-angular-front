@@ -22,6 +22,70 @@
 
     <div class="error-banner" *ngIf="errorMessage && !showForm">{{ errorMessage }}</div>
 
+    <!-- Bloc vérification (affiché en premier si mode verify et empreintes existantes) -->
+    <div class="verification-card" *ngIf="!isLoading && modeVerification && empreintes.length > 0 && !showForm">
+
+      <div class="verification-header">
+        <div class="verification-icon" [ngClass]="verificationResultat === 'succes' ? 'icon-succes' : ''">
+          <!-- Icône succès -->
+          <svg *ngIf="verificationResultat === 'succes'" width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <!-- Icône empreinte (état neutre ou en cours) -->
+          <svg *ngIf="verificationResultat !== 'succes'" width="26" height="26" viewBox="0 0 44 44" fill="none">
+            <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="2"/>
+            <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 16c2-1 4-1.5 6-1.5M16 20c2-0.5 4-0.8 6-0.8M17 24c1.5 0 3-0.3 5-0.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="verification-titre">Vérification d'identité</h3>
+          <p class="verification-sous-titre">Demandez à la patiente de poser le doigt sélectionné sur le capteur.</p>
+        </div>
+      </div>
+
+      <!-- Sélection du doigt à vérifier -->
+      <div class="verification-select-row" *ngIf="verificationResultat === null">
+        <label>Doigt à vérifier</label>
+        <select [(ngModel)]="empreinteSelectionnee">
+          <option *ngFor="let e of empreintes" [ngValue]="e">
+            {{ getDoigtLabel(e.doigt) }} — {{ e.capteur?.libelle || e.id.idCapteur }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Résultat succès -->
+      <div class="verification-resultat succes" *ngIf="verificationResultat === 'succes'">
+        <strong>Identité confirmée</strong>
+        <span>{{ getDoigtLabel(empreinteSelectionnee?.doigt) }} — correspondance trouvée</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="verification-actions">
+        <button class="btn-secondary" (click)="retour()" *ngIf="verificationResultat === 'succes'">
+          Retour au dossier
+        </button>
+        <button class="btn-secondary" (click)="reinitialiserVerification()" *ngIf="verificationResultat === 'succes'">
+          Vérifier un autre doigt
+        </button>
+        <button class="btn-verif-lancer" (click)="lancerVerification()"
+          [disabled]="verificationEnCours || !empreinteSelectionnee"
+          *ngIf="verificationResultat === null">
+          <span *ngIf="!verificationEnCours">
+            <svg width="14" height="14" viewBox="0 0 44 44" fill="none" style="vertical-align:middle;margin-right:6px">
+              <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="2"/>
+              <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Lancer la vérification
+          </span>
+          <span *ngIf="verificationEnCours" class="scan-animation">
+            <span class="scan-dot"></span><span class="scan-dot"></span><span class="scan-dot"></span>
+            Lecture en cours...
+          </span>
+        </button>
+      </div>
+    </div>
+
     <!-- Formulaire d'enrôlement -->
     <div class="form-card" *ngIf="showForm">
       <h3>Nouvel enrôlement</h3>
@@ -45,10 +109,10 @@
           <select [(ngModel)]="nouvelEnrolement.idDoigt">
             <option [value]="0" disabled>Sélectionner...</option>
             <optgroup label="Main gauche">
-              <option *ngFor="let d of doigtsPar('GAUCHE')" [value]="d.idDoigt">{{ d.libelle }}</option>
+              <option *ngFor="let d of doigtsPar('GAUCHE')" [value]="d.idDoigt">{{ d.libelle }} — main gauche</option>
             </optgroup>
             <optgroup label="Main droite">
-              <option *ngFor="let d of doigtsPar('DROITE')" [value]="d.idDoigt">{{ d.libelle }}</option>
+              <option *ngFor="let d of doigtsPar('DROITE')" [value]="d.idDoigt">{{ d.libelle }} — main droite</option>
             </optgroup>
           </select>
         </div>
@@ -81,30 +145,33 @@
         <button class="btn-primary" (click)="ouvrirFormulaire()">Enrôler un doigt</button>
       </div>
 
-      <div class="empreintes-grid" *ngIf="empreintes.length > 0">
-        <div class="empreinte-card" *ngFor="let e of empreintes">
-          <div class="empreinte-icon">
-            <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
-              <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M16 16c2-1 4-1.5 6-1.5M16 20c2-0.5 4-0.8 6-0.8M17 24c1.5 0 3-0.3 5-0.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="empreinte-info">
-            <div class="empreinte-title">{{ getDoigtLabel(e.doigt) }}</div>
-            <div class="empreinte-detail">{{ e.capteur?.libelle || e.id.idCapteur }}</div>
-            <div class="empreinte-date" *ngIf="e.dateEnrolement">
-              Enrôlé le {{ e.dateEnrolement | date:'dd/MM/yyyy' }}
+      <div *ngIf="empreintes.length > 0">
+        <p class="liste-titre">Doigts enrôlés</p>
+        <div class="empreintes-grid">
+          <div class="empreinte-card" *ngFor="let e of empreintes">
+            <div class="empreinte-icon">
+              <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+                <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M22 10c0 0 6 3 6 12s-6 12-6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M16 16c2-1 4-1.5 6-1.5M16 20c2-0.5 4-0.8 6-0.8M17 24c1.5 0 3-0.3 5-0.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
             </div>
+            <div class="empreinte-info">
+              <div class="empreinte-title">{{ getDoigtLabel(e.doigt) }}</div>
+              <div class="empreinte-detail">{{ e.capteur?.libelle || e.id.idCapteur }}</div>
+              <div class="empreinte-date" *ngIf="e.dateEnrolement">
+                Enrôlé le {{ e.dateEnrolement | date:'dd/MM/yyyy' }}
+              </div>
+            </div>
+            <span class="statut-badge" [ngClass]="e.idStatutEnrolement === 1 ? 'statut-actif' : 'statut-inactif'">
+              {{ getStatutLabel(e.idStatutEnrolement) }}
+            </span>
+            <button class="btn-delete" (click)="supprimer(e)" title="Supprimer">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1M3 3.5l.75 7.5a.5.5 0 0 0 .5.5h5.5a.5.5 0 0 0 .5-.5L11 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </button>
           </div>
-          <span class="statut-badge" [ngClass]="e.idStatutEnrolement === 1 ? 'statut-actif' : 'statut-inactif'">
-            {{ getStatutLabel(e.idStatutEnrolement) }}
-          </span>
-          <button class="btn-delete" (click)="supprimer(e)" title="Supprimer">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1M3 3.5l.75 7.5a.5.5 0 0 0 .5.5h5.5a.5.5 0 0 0 .5-.5L11 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-          </button>
         </div>
       </div>
 

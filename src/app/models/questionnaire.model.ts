@@ -30,6 +30,7 @@ export interface Questionnaire {
   drogues?: boolean;
   mutilations?: boolean;
   maltraitance?: boolean;
+  addictionsAutres?: string;
 
   // Groupe sanguin
   groupeSanguinMere?: string;
@@ -59,13 +60,13 @@ export interface Questionnaire {
   positionFoetus?: string;
 
   // Observance médicamenteuse
-  observanceFer?: boolean;
-  observanceAcideFolique?: boolean;
+  traitementsAPrendre?: string;
 
   // Antécédents
   antecedentMedical?: string[];
   antecedentObstetrique?: string[];
   antecedentPsychiatrique?: boolean;
+  antecedentPsychiatriqueDesc?: string;
   traitementsMedicaux?: string[];
 
   // Pathologies CPDPN
@@ -87,10 +88,14 @@ export interface Questionnaire {
   vaccinAntitetanique?: string;
   vaccinAntipalludique?: string;
   vaccinCoqueluche?: string;
+  vaccinsAdditionnels?: string;
 
   // Conclusion
   notesMedecin?: string;
   suiviIntensifConseille?: boolean;
+  suiviIntensifPrecisions?: string;
+  modifieParId?: string;
+  modifieParNom?: string;
 }
 
 export const ANTECEDENTS_MEDICAUX = ['HTA', 'Diabète', 'Drépanocytose', 'Paludisme', 'Thrombose', 'Hémostase'];

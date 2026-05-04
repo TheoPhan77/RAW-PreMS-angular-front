@@ -71,11 +71,13 @@ export class AuthService {
   }
 
   isPrincipal(): boolean {
-    return this.medecinSubject.getValue()?.role === 'PRINCIPAL';
+    const role = this.medecinSubject.getValue()?.role;
+    return role === 'PRINCIPAL' || role === 'MEDECIN_PRINCIPAL';
   }
 
   isVisiteur(): boolean {
-    return this.medecinSubject.getValue()?.role === 'VISITEUR';
+    const role = this.medecinSubject.getValue()?.role;
+    return role === 'VISITEUR' || role === 'MEDECIN_VISITEUR';
   }
 
   isAuthenticated(): boolean {

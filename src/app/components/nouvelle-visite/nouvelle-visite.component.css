@@ -12,14 +12,23 @@
 .back-btn:hover{color:#A86315;}
 .breadcrumb-sep{color:#CBD5E1;}
 
-.form-page-card{background:white;border-radius:16px;padding:2rem 2.5rem;max-width:780px;box-shadow:0 1px 3px rgba(0,0,0,0.05),0 4px 16px rgba(0,0,0,0.04);}
-.form-page-header{margin-bottom:2rem;}
+.form-page-header{margin-bottom:1.25rem;}
 .form-page-header h1{font-family:'Plus Jakarta Sans', sans-serif;font-size:22px;font-weight:500;color:#1A0E00;margin-bottom:5px;}
 .form-page-header p{font-size:13.5px;color:#9B8660;}
-.form-section{margin-bottom:2rem;}
-.form-section h3{font-family:'Plus Jakarta Sans', sans-serif;font-size:15px;font-weight:500;color:#2C1A0A;margin-bottom:.5rem;padding-bottom:10px;border-bottom:1px solid #F0EAE0;}
+.sections-nav{display:flex;gap:4px;background:white;border-radius:12px;padding:5px;margin-bottom:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,0.05);width:fit-content;}
+.sections-nav button{padding:7px 16px;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:#9B8660;cursor:pointer;background:transparent;transition:all .15s;font-weight:500;}
+.sections-nav button.active{background:#C8791A;color:white;}
+.sections-nav button:not(.active):hover{background:#FAF7F0;color:#6B5035;}
+.form-page-card{background:white;border-radius:16px;padding:2rem 2.5rem;max-width:780px;box-shadow:0 1px 3px rgba(0,0,0,0.05),0 4px 16px rgba(0,0,0,0.04);margin-bottom:1.5rem;}
+.form-page-card h3{font-family:'Plus Jakarta Sans', sans-serif;font-size:15px;font-weight:600;color:#2C1A0A;margin:1.5rem 0 .75rem;padding-bottom:8px;border-bottom:1px solid #F0EAE0;}
+.form-page-card h3:first-child{margin-top:0;}
+.hint{font-size:12px;color:#9B8660;font-style:italic;margin-bottom:.75rem;}
 .section-hint{font-size:13px;color:#9B8660;margin-bottom:1rem;}
 .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-group select{padding:10px 13px;border:1px solid #E2E8F0;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:#2C1A0A;outline:none;transition:all .2s;background:white;}
+.form-group select:focus{border-color:#C8791A;box-shadow:0 0 0 3px rgba(200,121,26,0.1);}
+.form-group input:disabled{background:#F8F4ED;color:#9B8660;cursor:not-allowed;}
 .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
 .form-group label{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#9B8660;font-family:'DM Sans',sans-serif;}
 .label-opt{font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:#BBA880;}

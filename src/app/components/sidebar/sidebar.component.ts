@@ -27,13 +27,11 @@ export class SidebarComponent implements OnInit {
   get isVisiteur(): boolean { return this.authService.isVisiteur(); }
 
   get prefixeNom(): string {
-    if (!this.medecin?.role) return 'Dr.';
-    return this.medecin.role === 'VISITEUR' ? 'Sf./Inf.' : 'Dr.';
+    return this.isVisiteur ? 'Sf./Inf.' : 'Dr.';
   }
 
   get libelleRole(): string {
-    if (!this.medecin?.role) return 'Médecin principal';
-    return this.medecin.role === 'VISITEUR' ? 'Médecin visiteur' : 'Médecin principal';
+    return this.isVisiteur ? 'Médecin visiteur' : 'Médecin principal';
   }
 
   logout(): void {

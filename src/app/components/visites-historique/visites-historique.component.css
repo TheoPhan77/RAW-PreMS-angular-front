@@ -46,12 +46,24 @@
 .visite-notes p{font-size:14px;color:#4A3A2A;line-height:1.7;}
 .notes-vide{font-size:13px;color:#C8B89A;font-style:italic;padding:8px 0;}
 
+/* Auteur / lecture seule */
+.badge-auteur{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#9B8660;background:#F8F4ED;border:1px solid #E8DFD0;border-radius:20px;padding:2px 9px;margin-top:4px;width:fit-content;}
+.visite-actions-zone{display:flex;align-items:center;flex-shrink:0;}
+.badge-readonly{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#9B8660;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:8px;padding:6px 12px;cursor:default;}
+
 /* Edition */
 .edition-zone{background:#FDFAF6;border-radius:10px;padding:14px;border:1px solid #F0E8D8;}
 .edition-zone label{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9B8660;margin-bottom:8px;}
 .edition-zone textarea{width:100%;padding:10px 13px;border:1px solid #E2E8F0;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;color:#2C1A0A;outline:none;resize:vertical;background:white;}
 .edition-zone textarea:focus{border-color:#C8791A;box-shadow:0 0 0 3px rgba(200,121,26,0.1);}
 .edition-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+.examen-toggle{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#F8F4ED;border:1px solid #E8DFD0;border-radius:9px;font-size:13px;font-weight:600;color:#6B5035;cursor:pointer;margin-bottom:10px;user-select:none;}
+.examen-toggle:hover{background:#F0E8DC;}
+.examen-clinique-zone{background:white;border:1px solid #E8DFD0;border-radius:10px;padding:14px;margin-bottom:14px;}
+.ec-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ec-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.edition-zone input[type=number],.edition-zone input[type=text],.edition-zone input[type=date],.examen-clinique-zone input,.examen-clinique-zone select{width:100%;padding:8px 11px;border:1px solid #E2E8F0;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:#2C1A0A;outline:none;background:white;}
+.edition-zone input:focus,.examen-clinique-zone input:focus,.examen-clinique-zone select:focus{border-color:#C8791A;box-shadow:0 0 0 3px rgba(200,121,26,0.1);}
 .visite-timestamps{display:block;font-size:11px;color:#BBA880;margin-top:2px;font-style:italic;}
 .form-group{margin-bottom:14px;}
 .form-group input[type=date],

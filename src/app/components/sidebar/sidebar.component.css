@@ -160,13 +160,13 @@
 }
 
 .badge-principal {
-  background: rgba(61, 139, 90, 0.18);
-  color: rgba(130, 210, 150, 0.85);
+  background: rgba(61, 139, 90, 0.3);
+  color: #7DE8A0;
 }
 
 .badge-visiteur {
-  background: rgba(200, 121, 26, 0.18);
-  color: rgba(220, 160, 80, 0.9);
+  background: rgba(200, 121, 26, 0.3);
+  color: #F0B060;
 }
 
 .user-id {

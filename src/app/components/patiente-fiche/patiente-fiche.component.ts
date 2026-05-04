@@ -5,7 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { PatientService } from '../../services/patient.service';
 import { EmpreinteService } from '../../services/empreinte.service';
 import { AuthService } from '../../services/auth.service';
+import { DocumentService } from '../../services/document.service';
 import { Patiente, Grossesse, CreateGrossesseRequest } from '../../models/patient.model';
+import { DocumentGrossesse } from '../../models/document.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
@@ -25,6 +27,9 @@ export class PatienteFicheComponent implements OnInit {
   errorMessage = '';
 
   nombreEmpreintes = 0;
+  documentsParGrossesse: Record<number, DocumentGrossesse[]> = {};
+  showDocuments: Record<number, boolean> = {};
+  uploadEnCours: Record<number, boolean> = {};
 
   // Formulaire nouvelle grossesse
   showFormulaireGrossesse = false;
@@ -41,6 +46,7 @@ export class PatienteFicheComponent implements OnInit {
     private patientService: PatientService,
     private empreinteService: EmpreinteService,
     private authService: AuthService,
+    private documentService: DocumentService,
     private router: Router
   ) {}
 
@@ -119,9 +125,72 @@ export class PatienteFicheComponent implements OnInit {
     });
   }
 
+  toggleDocuments(grossesseId: number): void {
+    this.showDocuments[grossesseId] = !this.showDocuments[grossesseId];
+    if (this.showDocuments[grossesseId] && !this.documentsParGrossesse[grossesseId]) {
+      this.chargerDocuments(grossesseId);
+    }
+  }
+
+  chargerDocuments(grossesseId: number): void {
+    if (!this.patienteId) return;
+    this.documentService.lister(this.patienteId, grossesseId).subscribe({
+      next: (docs) => this.documentsParGrossesse[grossesseId] = docs,
+      error: () => this.documentsParGrossesse[grossesseId] = []
+    });
+  }
+
+  onFichierSelectionne(event: Event, grossesseId: number): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    if (!fichier || !this.patienteId) return;
+    this.uploadEnCours[grossesseId] = true;
+    this.documentService.uploader(this.patienteId, grossesseId, fichier).subscribe({
+      next: (doc) => {
+        this.documentsParGrossesse[grossesseId] = [doc, ...(this.documentsParGrossesse[grossesseId] || [])];
+        this.uploadEnCours[grossesseId] = false;
+        input.value = '';
+      },
+      error: () => { this.uploadEnCours[grossesseId] = false; input.value = ''; }
+    });
+  }
+
+  telechargerDocument(grossesseId: number, doc: DocumentGrossesse): void {
+    if (!this.patienteId) return;
+    this.documentService.telecharger(this.patienteId, grossesseId, doc.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = doc.nomFichier;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    });
+  }
+
+  supprimerDocument(grossesseId: number, doc: DocumentGrossesse): void {
+    if (!confirm(`Supprimer "${doc.nomFichier}" ?`)) return;
+    if (!this.patienteId) return;
+    this.documentService.supprimer(this.patienteId, grossesseId, doc.id).subscribe({
+      next: () => {
+        this.documentsParGrossesse[grossesseId] =
+          this.documentsParGrossesse[grossesseId].filter(d => d.id !== doc.id);
+      }
+    });
+  }
+
+  formatTaille(octets?: number): string {
+    if (!octets) return '';
+    if (octets < 1024) return `${octets} o`;
+    if (octets < 1024 * 1024) return `${(octets / 1024).toFixed(1)} Ko`;
+    return `${(octets / (1024 * 1024)).toFixed(1)} Mo`;
+  }
+
   retourListe(): void { this.router.navigate(['/patientes']); }
   allerArbreFamille(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'famille']); }
   allerDossierSante(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'dossier']); }
   allerEmpreintes(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'empreintes']); }
+  allerVerification(): void { if (this.patiente) this.router.navigate(['/patientes', this.patiente.id, 'empreintes'], { queryParams: { mode: 'verify' } }); }
   logout(): void { this.authService.logout(); this.router.navigate(['/login']); }
 }

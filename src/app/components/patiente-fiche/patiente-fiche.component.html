@@ -39,7 +39,7 @@
         </div>
 
         <!-- Identification biométrique — dans le header car c'est l'identifiant principal -->
-        <div class="biometrie-zone" (click)="allerEmpreintes()">
+        <div class="biometrie-zone" [class.biometrie-zone-enrolled]="nombreEmpreintes > 0">
           <div class="biometrie-icon" [class.active]="nombreEmpreintes > 0">
             <svg width="22" height="22" viewBox="0 0 44 44" fill="none">
               <ellipse cx="22" cy="22" rx="14" ry="18" stroke="currentColor" stroke-width="2"/>
@@ -53,8 +53,22 @@
               ✓ {{ nombreEmpreintes }} doigt{{ nombreEmpreintes > 1 ? 's' : '' }} enrôlé{{ nombreEmpreintes > 1 ? 's' : '' }}
             </span>
             <span class="biometrie-statut inactive" *ngIf="nombreEmpreintes === 0">
-              Non enrôlée — cliquer pour enrôler
+              Non enrôlée
             </span>
+          </div>
+          <!-- Pas d'empreintes : un seul bouton pour enrôler -->
+          <button class="btn-enroler" *ngIf="nombreEmpreintes === 0" (click)="allerEmpreintes()">
+            Enrôler
+          </button>
+          <!-- Empreintes existantes : vérifier + gérer -->
+          <div class="biometrie-actions" *ngIf="nombreEmpreintes > 0">
+            <button class="btn-verifier" (click)="allerVerification()">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3v4l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Vérifier l'identité
+            </button>
+            <button class="btn-gerer" (click)="allerEmpreintes()">
+              Gérer
+            </button>
           </div>
         </div>
       </div>
@@ -120,24 +134,74 @@
       </div>
 
       <div class="grossesses-list" *ngIf="patiente.grossesses && patiente.grossesses.length > 0">
-        <div class="grossesse-card" *ngFor="let g of patiente.grossesses">
+        <div class="grossesse-card" *ngFor="let g of patiente.grossesses; let i = index">
           <div class="grossesse-top">
             <div class="grossesse-info">
               <div class="grossesse-title">
-                Grossesse #{{ g.id }}
+                Grossesse n°{{ i + 1 }}
                 <span class="statut-badge" [ngClass]="g.statut === 'EN_COURS' ? 'statut-encours' : 'statut-termine'">
                   {{ g.statut === 'EN_COURS' ? 'En cours' : 'Terminée' }}
                 </span>
               </div>
               <div class="grossesse-details">
-                <span *ngIf="g.dateDebut">Début : {{ g.dateDebut | date:'dd/MM/yyyy' }} · {{ getSemainesGrossesse(g.dateDebut) }}</span>
+                <span *ngIf="g.dateDebut">Début : {{ g.dateDebut | date:'dd/MM/yyyy' }}</span>
                 <span *ngIf="g.dateAccouchementPrevue">· Accouchement prévu : {{ g.dateAccouchementPrevue | date:'dd/MM/yyyy' }}</span>
               </div>
             </div>
-            <span class="badge" [ngClass]="getBadgeClass(g.niveauRisque || '')" *ngIf="g.niveauRisque">
-              {{ g.niveauRisque }}
+            <div class="grossesse-badges">
+              <span class="badge badge-sa" *ngIf="g.dateDebut && g.statut === 'EN_COURS'">
+                {{ getSemainesGrossesse(g.dateDebut) }}
+              </span>
+              <span class="badge" [ngClass]="getBadgeClass(g.niveauRisque || '')" *ngIf="g.niveauRisque">
+                {{ g.niveauRisque }}
+              </span>
+            </div>
+          </div>
+          <!-- Section documents -->
+          <div class="docs-toggle" (click)="toggleDocuments(g.id)">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"
+              [style.transform]="showDocuments[g.id] ? 'rotate(90deg)' : 'rotate(0)'"
+              style="transition:.2s;flex-shrink:0">
+              <path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Documents joints
+            <span class="docs-count" *ngIf="documentsParGrossesse[g.id]?.length">
+              {{ documentsParGrossesse[g.id].length }}
             </span>
           </div>
+
+          <div class="docs-zone" *ngIf="showDocuments[g.id]">
+            <div class="docs-list" *ngIf="documentsParGrossesse[g.id]?.length">
+              <div class="doc-item" *ngFor="let d of documentsParGrossesse[g.id]">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 2h6l4 4v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M10 2v4h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="doc-nom">{{ d.nomFichier }}</span>
+                <span class="doc-taille">{{ formatTaille(d.tailleOctets) }}</span>
+                <button class="doc-btn" (click)="telechargerDocument(g.id, d)" title="Télécharger">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 2v9M4 8l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="doc-btn doc-btn-delete" (click)="supprimerDocument(g.id, d)" title="Supprimer">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1M3 3.5l.75 7.5a.5.5 0 0 0 .5.5h5.5a.5.5 0 0 0 .5-.5L11 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="docs-vide" *ngIf="!documentsParGrossesse[g.id]?.length">Aucun document joint.</p>
+            <label class="btn-upload" [class.loading]="uploadEnCours[g.id]">
+              <span *ngIf="!uploadEnCours[g.id]">
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Joindre un fichier
+              </span>
+              <span *ngIf="uploadEnCours[g.id]" class="spinner-sm"></span>
+              <input type="file" style="display:none" (change)="onFichierSelectionne($event, g.id)" [disabled]="uploadEnCours[g.id]"/>
+            </label>
+          </div>
+
           <div class="grossesse-actions">
             <button class="btn-outline" (click)="voirVisites(g.id)">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -145,7 +209,7 @@
             </button>
             <button class="btn-outline" (click)="ouvrirFormulaire(g.id)">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 2h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m9 3H5m8 3H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              Formulaire de suivi
+              Dossier de grossesse
             </button>
             <button class="btn-primary" (click)="creerVisite(g.id)" *ngIf="g.statut === 'EN_COURS'">
               <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

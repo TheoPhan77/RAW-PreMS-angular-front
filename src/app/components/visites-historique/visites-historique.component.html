@@ -9,8 +9,9 @@
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Retour
         </button>
-        <h1>Historique des visites{{ nomPatiente ? ' de ' + nomPatiente : '' }}</h1>
-        <p class="subtitle">Grossesse #{{ grossesseId }}</p>
+        <h1>Historique des visites</h1>
+        <p class="subtitle" *ngIf="nomPatiente">{{ nomPatiente }}</p>
+        <p class="subtitle">{{ numeroGrossesse ? 'Grossesse n°' + numeroGrossesse : 'Grossesse #' + grossesseId }}</p>
       </div>
       <button class="btn-primary" (click)="nouvelleVisite()">
         <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -50,11 +51,23 @@
                 <span>Saisie le {{ (v.creeLe || v.dateVisite) | date:'dd/MM/yyyy à HH:mm' }}</span>
                 <span *ngIf="v.modifieLe && v.modifieLe !== v.creeLe"> · Modifiée le {{ v.modifieLe | date:'dd/MM/yyyy à HH:mm' }}</span>
               </span>
+              <span class="badge-auteur" *ngIf="v.creeParNom">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                {{ v.creeParNom }}
+              </span>
             </div>
-            <button class="btn-edit" (click)="commencerEdition(v)" *ngIf="visiteEnEdition?.id !== v.id">
-              <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Modifier
-            </button>
+            <div class="visite-actions-zone" *ngIf="visiteEnEdition?.id !== v.id">
+              <button class="btn-edit" (click)="commencerEdition(v)"
+                *ngIf="!v.creeParId || v.creeParId === medecin?.identifiant">
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Modifier
+              </button>
+              <span class="badge-readonly" *ngIf="v.creeParId && v.creeParId !== medecin?.identifiant"
+                title="Seul {{ v.creeParNom }} peut modifier cette visite">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Lecture seule
+              </span>
+            </div>
           </div>
 
           <div class="mesures-row" *ngIf="v.mesures && v.mesures.length > 0">
@@ -91,6 +104,87 @@
               <label>Notes cliniques</label>
               <textarea [(ngModel)]="notesEdition" name="notesEdition" rows="4"
                 placeholder="Observations, remarques, prescriptions..."></textarea>
+            </div>
+
+            <!-- Examen clinique (dépliable) -->
+            <div class="examen-toggle" (click)="showExamenEdition = !showExamenEdition">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none"
+                [style.transform]="showExamenEdition ? 'rotate(90deg)' : 'rotate(0)'"
+                style="transition:.2s;flex-shrink:0">
+                <path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Examen clinique
+            </div>
+
+            <div class="examen-clinique-zone" *ngIf="showExamenEdition">
+              <div class="ec-grid-3">
+                <div class="form-group">
+                  <label>Saignements</label>
+                  <select [(ngModel)]="examenEdition.saignements">
+                    <option value="">—</option>
+                    <option value="AUCUN">Aucun</option>
+                    <option value="DEBUT_GROSSESSE">Début grossesse</option>
+                    <option value="ACTUELLEMENT">Actuellement</option>
+                    <option value="LES_DEUX">Début + actuellement</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Fièvre</label>
+                  <select [(ngModel)]="examenEdition.fievre">
+                    <option [ngValue]="null">—</option>
+                    <option [ngValue]="true">Oui</option>
+                    <option [ngValue]="false">Non</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Température (°C)</label>
+                  <input type="number" [(ngModel)]="examenEdition.febriciteMesure" step="0.1" [disabled]="!examenEdition.fievre"/>
+                </div>
+              </div>
+              <div class="ec-grid-2">
+                <div class="form-group">
+                  <label>Systolique (mmHg)</label>
+                  <input type="number" [(ngModel)]="examenEdition.htaSystolique"/>
+                </div>
+                <div class="form-group">
+                  <label>Diastolique (mmHg)</label>
+                  <input type="number" [(ngModel)]="examenEdition.htaDiastolique"/>
+                </div>
+              </div>
+              <div class="ec-grid-3">
+                <div class="form-group">
+                  <label>Périmètre brachial (cm)</label>
+                  <input type="number" [(ngModel)]="examenEdition.perimetreBrachial" step="0.1"/>
+                </div>
+                <div class="form-group">
+                  <label>Hauteur utérine (cm)</label>
+                  <input type="number" [(ngModel)]="examenEdition.hauteurUterine" step="0.1"/>
+                </div>
+                <div class="form-group">
+                  <label>Position du fœtus</label>
+                  <select [(ngModel)]="examenEdition.positionFoetus">
+                    <option value="">—</option>
+                    <option value="CEPHALIQUE">Céphalique</option>
+                    <option value="SIEGEANT">Siégeant</option>
+                    <option value="TRANSVERSE">Transverse</option>
+                    <option value="EXTRA_UTERINE">Extra-utérine</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ec-grid-2">
+                <div class="form-group">
+                  <label>Diabète préexistant</label>
+                  <select [(ngModel)]="examenEdition.diabetePreexistant">
+                    <option [ngValue]="null">—</option>
+                    <option [ngValue]="true">Oui</option>
+                    <option [ngValue]="false">Non</option>
+                  </select>
+                </div>
+                <div class="form-group" *ngIf="examenEdition.diabetePreexistant">
+                  <label>Glycémie à jeun (g/L)</label>
+                  <input type="text" [(ngModel)]="examenEdition.diabetePreexistantGlycemie"/>
+                </div>
+              </div>
             </div>
 
             <div class="form-group">

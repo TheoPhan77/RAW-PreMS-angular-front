@@ -19,9 +19,10 @@
 .btn-primary { display: flex; align-items: center; gap: 7px; padding: 10px 20px; background: linear-gradient(135deg,#C8791A,#E09230); border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: white; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 8px rgba(200,121,26,0.38); }
 .btn-primary:hover { background: linear-gradient(135deg,#A86315,#C8791A); box-shadow: 0 4px 14px rgba(200,121,26,0.45); transform: translateY(-1px); }
 
-.btn-toggle-archivees { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: white; border: 1px solid #E2E8F0; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: #6B5035; cursor: pointer; transition: all 0.15s; }
-.btn-toggle-archivees:hover { background: #FAF7F0; border-color: #CBD5E1; color: #C8791A; }
-.btn-toggle-archivees.active { background: #FEF3DC; border-color: #FDE68A; color: #A86315; }
+.filtre-tabs { display: flex; background: white; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
+.filtre-tabs button { padding: 9px 18px; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; color: #9B8660; cursor: pointer; transition: all 0.15s; }
+.filtre-tabs button:hover:not(.active) { background: #FAF7F0; color: #6B5035; }
+.filtre-tabs button.active { background: #C8791A; color: white; }
 
 /* Recherche */
 .search-bar { display: flex; align-items: center; gap: 10px; background: white; border-radius: 12px; padding: 10px 16px; margin-bottom: 1.5rem; color: #9B8660; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }

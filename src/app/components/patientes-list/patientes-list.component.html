@@ -11,18 +11,14 @@
         <p>{{ patientesFiltrees.length }} patiente{{ patientesFiltrees.length > 1 ? 's' : '' }} au total</p>
       </div>
       <div class="header-actions">
-        <button 
-          class="btn-toggle-archivees"
-          [class.active]="afficherArchivees"
-          (click)="basculerAffichage()"
-          title="Afficher/masquer l'historique">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M2 3h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" 
-              stroke="currentColor" stroke-width="1.5"/>
-            <path d="M5 1v2M11 1v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          {{ afficherArchivees ? 'Historique' : 'Actives' }}
-        </button>
+        <div class="filtre-tabs">
+          <button [class.active]="!afficherArchivees" (click)="afficherArchivees = false; onRecherche()">
+            Actives
+          </button>
+          <button [class.active]="afficherArchivees" (click)="afficherArchivees = true; onRecherche()">
+            Archivées
+          </button>
+        </div>
         <button class="btn-primary" (click)="nouvellPatiente()" *ngIf="!afficherArchivees">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
