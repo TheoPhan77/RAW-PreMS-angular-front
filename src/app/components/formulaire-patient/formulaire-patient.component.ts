@@ -48,6 +48,11 @@ export class FormulairePatientComponent implements OnInit {
   // Vaccins personnalisés
   vaccinsAdditionnels: { nom: string; statut: string }[] = [];
   nouveauVaccin = { nom: '', statut: '' };
+  serologieOptions = [
+    { value: 'unknown', label: 'Non renseigne' },
+    { value: 'negative', label: 'Negatif' },
+    { value: 'positive', label: 'Positif' }
+  ];
 
   get statutsKeys(): string[] {
     return Object.keys(this.statuts);
@@ -120,10 +125,10 @@ export class FormulairePatientComponent implements OnInit {
   }
 
   private initExamens(): void {
-    this.q.bandelette      = this.q.bandelette      || {};
-    this.q.echographie     = this.q.echographie     || {};
-    this.q.dosageBHCG      = this.q.dosageBHCG      || {};
-    this.q.doseAgglutinines = this.q.doseAgglutinines || {};
+    this.q.bandelette = this.normalizeExamen(this.q.bandelette, (this.q as any).bandelettObservation);
+    this.q.echographie = this.normalizeExamen(this.q.echographie, (this.q as any).echographieDescription);
+    this.q.dosageBHCG = this.normalizeExamen(this.q.dosageBHCG, (this.q as any).dosageBhcgObservation);
+    this.q.doseAgglutinines = this.normalizeExamen(this.q.doseAgglutinines, (this.q as any).doseAgglutininesObservation);
   }
 
   sauvegarder(): void {
@@ -152,6 +157,7 @@ export class FormulairePatientComponent implements OnInit {
     save$.subscribe({
       next: (saved) => {
         this.q = saved;
+        this.initExamens();
         this.successMessage = 'Formulaire sauvegardé.';
         this.isSaving = false;
 
@@ -192,4 +198,36 @@ export class FormulairePatientComponent implements OnInit {
   retour(): void { this.router.navigate(['/patientes', this.patienteId]); }
 
   logout(): void { this.authService.logout(); this.router.navigate(['/login']); }
+
+  getSerologieStatus(field: 'vih' | 'hepatite' | 'glycemie'): 'unknown' | 'negative' | 'positive' {
+    const value = this.q[field];
+    if (value === true) return 'positive';
+    if (value === false) return 'negative';
+    return 'unknown';
+  }
+
+  setSerologieStatus(field: 'vih' | 'hepatite' | 'glycemie', status: 'unknown' | 'negative' | 'positive'): void {
+    if (status === 'positive') {
+      this.q[field] = true;
+      return;
+    }
+    if (status === 'negative') {
+      this.q[field] = false;
+      return;
+    }
+    this.q[field] = undefined;
+  }
+
+  private normalizeExamen(
+    value: Questionnaire['bandelette'],
+    fallbackObservation?: string
+  ): { present?: boolean; observation?: string } {
+    if (value && typeof value === 'object') {
+      return value;
+    }
+    if (typeof value === 'boolean') {
+      return { present: value, observation: fallbackObservation || '' };
+    }
+    return {};
+  }
 }

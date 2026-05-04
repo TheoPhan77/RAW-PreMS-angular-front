@@ -24,7 +24,7 @@ export class KitPresentationComponent implements OnInit {
     private router: Router
   ) {
     this.youtubeVideoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-      'https://www.youtube.com/embed/UQDvqI7I7q4?si=Jmr-hywQvfq6SGfz'
+      'https://www.youtube.com/embed/2Gg6Seob5Mg?list=PLGmxyVGSCDKvmLInHxJ9VdiwEb82Lxd2E'
     );
     this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
       'assets/manuel-kit.pdf'

@@ -109,8 +109,8 @@ export class DossierSanteComponent implements OnInit {
           next: (q) => {
             if (q) {
               this.q = q;
-              (q.antecedentMedical || []).forEach(a => this.antMedSelec[a] = true);
-              (q.antecedentObstetrique || []).forEach(a => this.antObsSelec[a] = true);
+              this.syncAntecedentsFromEntity(q);
+              this.syncTraitementsMedicauxFromEntity(q);
               // Initialiser addictions depuis les booleans existants
               this.addictionsSelec = {
                 'Alcool': q.alcool || false,
@@ -170,10 +170,39 @@ export class DossierSanteComponent implements OnInit {
       : this.questionnaireService.sauvegarderDossier(this.patienteId, this.q);
 
     save$.subscribe({
-      next: (saved) => { this.q = saved; this.successMessage = 'Dossier sauvegardé.'; this.isSaving = false; },
+      next: (saved) => {
+        this.q = saved;
+        this.syncAntecedentsFromEntity(saved);
+        this.syncTraitementsMedicauxFromEntity(saved);
+        this.successMessage = 'Dossier sauvegardé.';
+        this.isSaving = false;
+      },
       error: () => { this.errorMessage = 'Erreur lors de la sauvegarde.'; this.isSaving = false; }
     });
   }
+  private syncAntecedentsFromEntity(q: Questionnaire): void {
+    this.antMedSelec = {};
+    this.antObsSelec = {};
 
+    const medFromDto = q.antecedentMedical || [];
+    const obsFromDto = q.antecedentObstetrique || [];
+    const medFromEntity = ((q as any).antecedentsMedicaux as Array<{ antecedent?: string }> | undefined) || [];
+    const obsFromEntity = ((q as any).antecedentsObstetrique as Array<{ antecedent?: string }> | undefined) || [];
+
+    [...medFromDto, ...medFromEntity.map(a => a.antecedent || '').filter(Boolean)]
+      .forEach(a => this.antMedSelec[a] = true);
+
+    [...obsFromDto, ...obsFromEntity.map(a => a.antecedent || '').filter(Boolean)]
+      .forEach(a => this.antObsSelec[a] = true);
+  }
+  private syncTraitementsMedicauxFromEntity(q: Questionnaire): void {
+    const traitementsEntity = (q as any).traitements as Array<{ traitement?: string }> | undefined;
+    if (Array.isArray(traitementsEntity)) {
+      this.q.traitementsMedicaux = traitementsEntity
+        .map(t => t.traitement?.trim())
+        .filter((t): t is string => !!t);
+    }
+  }
   retour(): void { this.router.navigate(['/patientes', this.patienteId]); }
 }
+

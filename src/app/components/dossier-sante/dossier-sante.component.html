@@ -68,9 +68,9 @@
             <div class="form-group">
               <label>Situation maritale</label>
               <select [(ngModel)]="q.coupleStable">
-                <option [ngValue]="null">Non renseigné</option>
-                <option [ngValue]="true">Couple stable</option>
-                <option [ngValue]="false">Couple instable / seule</option>
+                <option [ngValue]="null">Non renseignée</option>
+                <option [ngValue]="true">En couple / union stable</option>
+                <option [ngValue]="false">Seule / union non stable</option>
               </select>
             </div>
           </div>
@@ -96,11 +96,14 @@
             <div class="form-group">
               <label>Lieu prévu d'accouchement</label>
               <select [(ngModel)]="q.lieuPrevuAccouchement">
-                <option value="">Choisir...</option>
+                <option value="">Non renseigné</option>
+                <option value="CSPS">CSPS (centre de santé primaire)</option>
+                <option value="CMA">CMA (centre médical avec antenne chirurgicale)</option>
                 <option value="MATERNITE">Maternité</option>
-                <option value="DOMICILE">Domicile</option>
-                <option value="CSPS">CSPS</option>
-                <option value="HOPITAL">Hôpital</option>
+                <option value="HOPITAL">Hôpital (CHR/CHU)</option>
+                <option value="CLINIQUE_PRIVEE">Clinique privée</option>
+                <option value="DOMICILE">Domicile (prévu)</option>
+                <option value="AUTRE">Autre / à préciser</option>
               </select>
             </div>
           </div>

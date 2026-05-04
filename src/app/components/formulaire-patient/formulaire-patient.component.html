@@ -114,10 +114,31 @@
         </div>
 
         <h2>Sérologies</h2>
-        <div class="checkbox-grid">
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.vih"/> VIH</label>
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.hepatite"/> Hépatite</label>
-          <label class="checkbox-item"><input type="checkbox" [(ngModel)]="q.glycemie"/> Glycémie</label>
+        <div class="serologie-grid">
+          <div class="form-group">
+            <label>VIH</label>
+            <select
+              [ngModel]="getSerologieStatus('vih')"
+              (ngModelChange)="setSerologieStatus('vih', $event)">
+              <option *ngFor="let option of serologieOptions" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hépatite B</label>
+            <select
+              [ngModel]="getSerologieStatus('hepatite')"
+              (ngModelChange)="setSerologieStatus('hepatite', $event)">
+              <option *ngFor="let option of serologieOptions" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Glycémie</label>
+            <select
+              [ngModel]="getSerologieStatus('glycemie')"
+              (ngModelChange)="setSerologieStatus('glycemie', $event)">
+              <option *ngFor="let option of serologieOptions" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -197,7 +218,7 @@
             <option [ngValue]="false">Non — suivi standard</option>
           </select>
         </div>
-        <div class="form-group" *ngIf="q.suiviIntensifConseille === true">
+        <div class="form-group">
           <label>Précisions / orientation</label>
           <textarea [(ngModel)]="q.suiviIntensifPrecisions" rows="3"
             placeholder="Ex : orienter vers un gynécologue, hospitalisation préventive, suivi hebdomadaire..."></textarea>
@@ -216,3 +237,4 @@
     </div>
   </main>
 </div>
+
