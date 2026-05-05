@@ -6,6 +6,7 @@ import localeFr from '@angular/common/locales/fr';
 
 import { routes } from './app.routes';
 import { jwtInterceptor } from './interceptors/jwt.interceptor';
+import { demoInterceptor } from './interceptors/demo.interceptor';
 
 registerLocaleData(localeFr);
 
@@ -13,7 +14,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([jwtInterceptor])
+      withInterceptors([demoInterceptor, jwtInterceptor])
     ),
     { provide: LOCALE_ID, useValue: 'fr' }
   ]

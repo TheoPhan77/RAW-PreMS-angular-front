@@ -52,6 +52,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   get isPrincipal(): boolean { return this.authService.isPrincipal(); }
   get isVisiteur(): boolean { return this.authService.isVisiteur(); }
+  get isDemo(): boolean { return this.authService.isDemo(); }
 
   get prefixeNom(): string {
     return this.isVisiteur ? 'Sf./Inf.' : 'Dr.';

@@ -60,6 +60,18 @@
     </a>
   </nav>
 
+  <!-- Banner mode démo -->
+  <div class="demo-banner" *ngIf="isDemo">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0">
+      <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div class="demo-texts">
+      <span class="demo-title">Mode Démonstration</span>
+      <span class="demo-sub">Les modifications ne sont pas sauvegardées</span>
+    </div>
+  </div>
+
   <div class="sidebar-footer">
     <div class="user-card" *ngIf="medecin">
       <div class="user-avatar" [class.visiteur]="isVisiteur" [title]="isCollapsed ? (prefixeNom + ' ' + medecin.nom) : ''">

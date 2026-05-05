@@ -8,7 +8,7 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = '/api/auth';
+  private apiUrl = 'http://localhost:8080/auth';
 
   private tokenSubject = new BehaviorSubject<string | null>(this.getTokenFromLocalStorage());
   public token$ = this.tokenSubject.asObservable();
@@ -68,6 +68,14 @@ export class AuthService {
 
   getToken(): string | null {
     return this.getTokenFromLocalStorage();
+  }
+
+  getMedecin(): import('../models/auth.model').Medecin | null {
+    return this.medecinSubject.getValue();
+  }
+
+  isDemo(): boolean {
+    return this.medecinSubject.getValue()?.identifiant === 'demo';
   }
 
   isPrincipal(): boolean {
