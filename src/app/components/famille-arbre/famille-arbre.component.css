@@ -6,6 +6,9 @@
 
 .app-layout { display: flex; height: 100vh; background: #F8F4ED; }
 
+@media (max-width: 1023px) { .main-content { padding: 1rem !important; } .topbar { flex-wrap: wrap; gap: 10px; } }
+@media (max-width: 767px) { .topbar { flex-direction: column; gap: 8px; } }
+
 /* ── Main ── */
 .main-content {
   flex: 1;
@@ -656,3 +659,4 @@
   border-radius: 8px;
   padding: 7px 12px;
 }
+

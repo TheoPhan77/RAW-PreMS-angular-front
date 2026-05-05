@@ -89,6 +89,30 @@
 /* Footer form */
 .form-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #F0E8D8;}
 
+/* ============== MOBILE ============== */
+@media (max-width: 1023px) {
+  .main-content { padding: 1rem 1rem; }
+  .page-header { flex-wrap: wrap; gap: 10px; }
+  .header-actions { flex-wrap: wrap; gap: 8px; }
+}
+
+@media (max-width: 767px) {
+  .form-row-2, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
+  .serologie-grid { grid-template-columns: 1fr; }
+  .checkbox-grid { grid-template-columns: 1fr 1fr; }
+  .sections-nav { overflow-x: auto; }
+  .sections-nav button { white-space: nowrap; flex: none; }
+  .vaccin-table th:nth-child(n+3),
+  .vaccin-table td:nth-child(n+3) { font-size: 12px; padding: 6px 4px; }
+  .form-footer { flex-direction: column; }
+  .form-footer .btn-primary,
+  .form-footer .btn-secondary { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 479px) {
+  .checkbox-grid { grid-template-columns: 1fr; }
+}
+
 /* States */
 .loading-state{display:flex;align-items:center;gap:12px;padding:2rem;color:#9B8660;}
 .spinner{width:18px;height:18px;border:2px solid #E2E8F0;border-top-color:#C8791A;border-radius:50%;animation:spin .7s linear infinite;}

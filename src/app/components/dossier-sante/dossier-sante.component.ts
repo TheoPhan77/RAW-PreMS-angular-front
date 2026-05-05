@@ -7,6 +7,7 @@ import { QuestionnaireService } from '../../services/questionnaire.service';
 import { Patiente } from '../../models/patient.model';
 import { Questionnaire, ANTECEDENTS_MEDICAUX, ANTECEDENTS_OBSTETRICAUX } from '../../models/questionnaire.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 const ADDICTIONS_PREDEFINIES = ['Alcool', 'Drogues', 'Mutilations génitales', 'Maltraitance'];
 
@@ -92,7 +93,8 @@ export class DossierSanteComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private patientService: PatientService,
-    private questionnaireService: QuestionnaireService
+    private questionnaireService: QuestionnaireService,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

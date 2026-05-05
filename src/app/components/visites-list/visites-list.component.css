@@ -55,6 +55,51 @@
 
 .header-right { display: flex; align-items: center; gap: 12px; }
 
+/* ============== MOBILE ============== */
+@media (max-width: 1023px) {
+  .main-content { padding: 1rem 1rem; }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Table → liste de cartes sur mobile */
+  .visites-table { border-radius: 12px; }
+
+  .table-header { display: none; }
+
+  .table-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #FAF7F0;
+  }
+
+  .col-date { flex-direction: row; align-items: center; gap: 8px; }
+  .date-jour { font-size: 14px; font-weight: 600; }
+  .date-heure { font-size: 12px; }
+
+  .col-patiente { font-size: 13px; }
+  .col-notes { white-space: normal; font-size: 12.5px; color: #9B8660; }
+
+  .col-action { justify-content: flex-end; }
+
+  /* Calendrier adaptatif */
+  .cal-layout { flex-direction: column; }
+  .cal-detail { width: 100%; position: static; }
+  .cal-cell { min-height: 60px; padding: 5px 6px; }
+  .cal-num { font-size: 11px; width: 20px; height: 20px; line-height: 20px; }
+  .cal-label { font-size: 15px; min-width: 150px; }
+  .cal-pill { font-size: 9px; padding: 1px 5px; }
+}
+
 /* ── Toggle vue liste/calendrier ── */
 .vue-toggle {
   display: flex;

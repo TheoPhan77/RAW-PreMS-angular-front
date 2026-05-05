@@ -10,6 +10,7 @@ import { Patiente, Grossesse, CreateGrossesseRequest } from '../../models/patien
 import { DocumentGrossesse } from '../../models/document.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-patiente-fiche',
@@ -47,7 +48,8 @@ export class PatienteFicheComponent implements OnInit {
     private empreinteService: EmpreinteService,
     private authService: AuthService,
     private documentService: DocumentService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

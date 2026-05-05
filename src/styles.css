@@ -114,6 +114,32 @@ table {
   border-collapse: collapse;
 }
 
+/* ============== HAMBURGER BUTTON (global) ============== */
+.menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  background: white;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #6B5035;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.menu-btn:hover { background: #FAF7F0; border-color: #CBD5E1; }
+
+/* Topbar mobile-only */
+.mobile-topbar {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 0.75rem;
+}
+
 /* ============== RESPONSIVE DESIGN ============== */
 
 /* Desktop (>= 1024px) - All layouts normal */
@@ -127,12 +153,15 @@ table {
   .main-content {
     flex: 1;
     overflow-y: auto;
+    min-width: 0;
   }
 
-  /* Sidebar is visible as flex item */
   app-sidebar {
     flex-shrink: 0;
   }
+
+  .menu-btn { display: none !important; }
+  .mobile-topbar { display: none !important; }
 }
 
 /* Tablet (768px - 1023px) */
@@ -148,7 +177,10 @@ table {
     flex: 1;
     overflow-y: auto;
     width: 100%;
+    min-width: 0;
   }
+
+  .menu-btn { display: flex; }
 }
 
 /* Mobile (< 768px) */
@@ -169,10 +201,14 @@ table {
     overflow-y: auto;
     overflow-x: hidden;
     width: 100%;
-    padding: 1rem 1rem !important;
+    min-width: 0;
+    padding: 1rem !important;
   }
 
-  /* Reduce grid layouts to single column on mobile */
+  .menu-btn { display: flex; }
+  .mobile-topbar { display: flex; }
+
+  /* Grilles en colonne unique */
   .metrics-grid,
   .body-grid,
   .patientes-grid,
@@ -182,87 +218,67 @@ table {
     grid-template-columns: 1fr !important;
   }
 
-  /* Forms: stack all fields vertically */
+  /* Formulaires empilés */
   .form-row-2,
   .form-row-3 {
     grid-template-columns: 1fr !important;
     gap: 10px !important;
   }
 
-  /* Header spacing */
+  /* Headers */
   .page-header {
-    flex-direction: column !important;
-    gap: 12px !important;
+    flex-wrap: wrap;
+    gap: 10px !important;
+    align-items: flex-start !important;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px !important;
   }
 
   .page-title {
-    font-size: 22px !important;
+    font-size: 20px !important;
   }
 
-  /* Topbar adjustments */
-  .topbar {
-    flex-direction: column !important;
-    gap: 12px !important;
-  }
-
-  /* Reduce padding */
+  /* Cartes */
   .form-card,
   .card,
   .form-page-card {
     padding: 1rem !important;
   }
 
-  /* Sidebar toggle visible area - ensure buttons are accessible */
-  button.sidebar-toggle {
+  /* Touche: taille minimale 44px */
+  button, a.nav-link, input[type="button"], input[type="submit"] {
     min-height: 44px;
-    min-width: 44px;
   }
 
-  /* Ensure touch targets are at least 44x44px */
-  button,
-  a,
-  input[type="button"],
-  input[type="submit"],
-  .nav-link {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  /* Hide unnecessary elements on mobile */
+  /* Cacher panneau latéral du dashboard */
   .side-panel {
     display: none;
   }
 
-  /* Adjust breadcrumb for mobile */
+  /* Breadcrumb */
   .breadcrumb {
     font-size: 12px !important;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
-  /* Make avatar smaller on mobile */
+  /* Avatars */
   .patiente-avatar-lg {
     width: 48px !important;
     height: 48px !important;
     font-size: 16px !important;
   }
 
-  /* Reduce font sizes for readability */
-  .card-title,
-  .form-card h3 {
-    font-size: 14px !important;
-  }
+  /* Métriques */
+  .metric-card { padding: 1rem !important; }
+  .metric-value { font-size: 20px !important; }
+  .metric-label { font-size: 12px !important; }
 
-  /* Adjust metric cards */
-  .metric-card {
-    padding: 1rem !important;
-  }
-
-  .metric-value {
-    font-size: 20px !important;
-  }
-
-  .metric-label {
-    font-size: 12px !important;
-  }
+  /* Titres cartes */
+  .card-title, .form-card h3 { font-size: 14px !important; }
 }
 
 /* Extra small phones (< 480px) */
@@ -271,38 +287,27 @@ table {
     padding: 0.75rem !important;
   }
 
-  .page-title {
-    font-size: 18px !important;
-  }
+  .page-title { font-size: 18px !important; }
 
-  .form-card,
-  .card,
-  .form-page-card {
-    padding: 0.75rem !important;
-  }
+  .form-card, .card, .form-page-card { padding: 0.75rem !important; }
 
-  /* Stack header actions vertically */
   .header-actions {
     flex-direction: column !important;
     width: 100%;
     gap: 8px !important;
   }
 
-  .btn-primary,
-  .btn-secondary {
+  .btn-primary, .btn-secondary {
     width: 100% !important;
     justify-content: center !important;
   }
 
-  /* Sections navigation becomes vertical */
   .sections-nav {
     flex-direction: column !important;
     width: 100% !important;
   }
 
-  .sections-nav button {
-    width: 100% !important;
-  }
+  .sections-nav button { width: 100% !important; }
 }
 
 table thead {

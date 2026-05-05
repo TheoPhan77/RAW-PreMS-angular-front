@@ -7,6 +7,7 @@ import { EmpreinteService } from '../../services/empreinte.service';
 import { Patiente } from '../../models/patient.model';
 import { Capteur, Doigt, EnrolementEmpreinte, CreateEnrolementRequest } from '../../models/empreinte.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-empreintes',
@@ -40,7 +41,8 @@ export class EmpreinteComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private patientService: PatientService,
-    private empreinteService: EmpreinteService
+    private empreinteService: EmpreinteService,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

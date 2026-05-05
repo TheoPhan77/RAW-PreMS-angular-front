@@ -8,6 +8,7 @@ import { PatientService } from '../../services/patient.service';
 import { Visite, CreateVisiteRequest } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-visites-historique',
@@ -47,7 +48,8 @@ export class VisitesHistoriqueComponent implements OnInit {
     private visiteService: VisiteService,
     private authService: AuthService,
     private patientService: PatientService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

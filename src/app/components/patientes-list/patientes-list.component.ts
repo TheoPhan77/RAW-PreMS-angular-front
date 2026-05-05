@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { Patiente } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-patientes-list',
@@ -29,7 +30,8 @@ export class PatientesListComponent implements OnInit {
   constructor(
     private patientService: PatientService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

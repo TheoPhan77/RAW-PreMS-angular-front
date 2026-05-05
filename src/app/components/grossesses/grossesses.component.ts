@@ -8,6 +8,7 @@ import { Patiente, Grossesse } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
 import { HttpClient } from '@angular/common/http';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-grossesses',
@@ -37,7 +38,8 @@ export class GrossessesComponent implements OnInit {
     private router: Router,
     private patientService: PatientService,
     private authService: AuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

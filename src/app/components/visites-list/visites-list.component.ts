@@ -7,6 +7,7 @@ import { VisiteService } from '../../services/visite.service';
 import { PatientService } from '../../services/patient.service';
 import { AuthService } from '../../services/auth.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 interface JourCalendrier {
   date: Date | null;
@@ -50,7 +51,8 @@ export class VisitesListComponent implements OnInit {
     private visiteService: VisiteService,
     private patientService: PatientService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

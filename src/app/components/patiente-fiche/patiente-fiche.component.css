@@ -96,6 +96,22 @@
 .badge-moyen{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;}
 .badge-bas{background:#E8F5EC;color:#1A6B3A;border:1px solid #A8DDB8;}
 
+/* ============== MOBILE ============== */
+@media (max-width: 1023px) {
+  .main-content { padding: 1rem 1rem; }
+}
+
+@media (max-width: 767px) {
+  .patiente-header-card { flex-wrap: wrap; gap: 1rem; }
+  .biometrie-zone { flex-wrap: wrap; width: 100%; }
+  .biometrie-actions { flex-wrap: wrap; }
+  .form-row { grid-template-columns: 1fr; }
+  .grossesse-top { flex-direction: column; gap: 8px; }
+  .grossesse-actions { flex-wrap: wrap; gap: 8px; }
+  .patiente-meta { gap: 8px; }
+  .section-header-row { flex-wrap: wrap; gap: 8px; }
+}
+
 /* États */
 .empty-state{text-align:center;padding:3rem;color:#9B8660;font-size:14px;}
 .loading-state{display:flex;align-items:center;gap:12px;padding:2rem;color:#9B8660;font-size:14px;}

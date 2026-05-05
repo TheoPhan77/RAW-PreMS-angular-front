@@ -9,6 +9,7 @@ import { Patiente } from '../../models/patient.model';
 import { Visite } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -29,7 +30,8 @@ export class DashboardComponent implements OnInit {
     private authService: AuthService,
     private patientService: PatientService,
     private visiteService: VisiteService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

@@ -475,6 +475,22 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ============== MOBILE ============== */
+@media (max-width: 1023px) {
+  .main-content { padding: 1.25rem 1.25rem; gap: 1.5rem; }
+  .topbar { flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+}
+
+@media (max-width: 767px) {
+  .main-content { padding: 1rem; gap: 1.25rem; }
+  .metrics-grid { grid-template-columns: 1fr; gap: 12px; }
+  .body-grid { grid-template-columns: 1fr; }
+  .page-title { font-size: 20px; }
+  .metric-card { padding: 1.25rem 1.5rem; }
+  .metric-value { font-size: 24px; }
+  .topbar > div:first-of-type { flex-direction: column; gap: 4px; }
+}
+
 .error-banner {
   display: flex;
   align-items: center;

@@ -14,6 +14,7 @@ import {
 import { Patiente } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-famille-arbre',
@@ -59,7 +60,8 @@ export class FamilleArbreComponent implements OnInit {
     private familleService: FamilleService,
     private patientService: PatientService,
     private authService: AuthService,
-    private risqueService: RisqueHereditaireService
+    private risqueService: RisqueHereditaireService,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

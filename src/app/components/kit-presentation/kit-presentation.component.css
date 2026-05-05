@@ -80,7 +80,17 @@
   background: #F8F4ED;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
+  .main-content { padding: 1rem 1rem; }
   .kit-presentation-section { grid-template-columns: 1fr; }
   .pdf-container { height: 500px; }
+  .tabs { flex-wrap: wrap; width: 100%; }
+  .tab-btn { flex: 1; text-align: center; }
+}
+
+@media (max-width: 767px) {
+  .video-container { width: 100%; }
+  .pdf-container { height: 400px; }
+  .page-header { flex-wrap: wrap; gap: 10px; }
+  .kit-info, .manuel-section, .video-section.card { padding: 16px; }
 }

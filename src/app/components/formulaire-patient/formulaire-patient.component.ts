@@ -7,6 +7,7 @@ import { QuestionnaireService } from '../../services/questionnaire.service';
 import { AuthService } from '../../services/auth.service';
 import { Patiente, Grossesse } from '../../models/patient.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 import { Questionnaire, ANTECEDENTS_MEDICAUX, ANTECEDENTS_OBSTETRICAUX, STATUT_VACCIN_LABELS } from '../../models/questionnaire.model';
 import { Medecin } from '../../models/auth.model';
 
@@ -74,7 +75,8 @@ export class FormulairePatientComponent implements OnInit {
     private router: Router,
     private patientService: PatientService,
     private questionnaireService: QuestionnaireService,
-    private authService: AuthService
+    private authService: AuthService,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

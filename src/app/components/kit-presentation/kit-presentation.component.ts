@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-kit-presentation',
@@ -20,7 +21,8 @@ export class KitPresentationComponent implements OnInit {
   constructor(
     private sanitizer: DomSanitizer,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {
     this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
       'assets/manuel-kit.pdf'

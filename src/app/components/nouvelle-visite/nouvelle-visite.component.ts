@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { CreateVisiteRequest, CreateMesureRequest, CODES_MESURE } from '../../models/visite.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-nouvelle-visite',
@@ -44,7 +45,8 @@ export class NouvelleVisiteComponent implements OnInit {
     private visiteService: VisiteService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {}
 
   ngOnInit(): void {

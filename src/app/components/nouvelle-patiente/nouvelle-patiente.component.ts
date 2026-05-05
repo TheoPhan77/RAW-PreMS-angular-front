@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { CreatePatienteRequest } from '../../models/patient.model';
 import { Medecin } from '../../models/auth.model';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 @Component({
   selector: 'app-nouvelle-patiente',
@@ -32,7 +33,8 @@ export class NouvellePatienteComponent {
   constructor(
     private patientService: PatientService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    public sidebarState: SidebarStateService
   ) {
     this.authService.medecin$.subscribe(m => this.medecin = m);
   }
